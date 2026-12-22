@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>rust-bench 跑分报告</title><style>
+
+:root{
+  --bg:#ffffff; --bg-alt:#f5f5f7; --text:#1d1d1f; --text2:#6e6e73; --text3:#86868b;
+  --hairline:rgba(0,0,0,.12); --card:#ffffff; --card-soft:#f5f5f7;
+  --blue:#0071e3; --link:#0066cc; --red:#ff3b30; --orange:#ff9500; --green:#34c759; --indigo:#5856d6; --purple:#af52de; --teal:#30b0c7; --pink:#ff2d55; --gray:#8e8e93;
+}
+*{box-sizing:border-box;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:17px;line-height:1.47;letter-spacing:-.015em}
+a{color:var(--link);text-decoration:none}
+a:hover{text-decoration:underline}
+a:focus-visible,summary:focus-visible,.btn:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+h1,h2,h3,p{margin:0}
+code{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;background:rgba(0,0,0,.06);padding:1px 6px;border-radius:6px}
+
+/* 全局导航：44px、半透明毛玻璃、12px */
+.gnav{position:sticky;top:0;z-index:50;height:44px;background:rgba(251,251,253,.8);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid rgba(0,0,0,.16)}
+.gnav-in{max-width:1024px;height:100%;margin:0 auto;padding:0 22px;display:flex;align-items:center;gap:28px}
+.gnav-brand{display:inline-flex;align-items:center;gap:6px;color:rgba(0,0,0,.8);font-size:15px;font-weight:600;letter-spacing:-.02em}
+.gnav-brand svg{width:18px;height:18px}
+.gnav-brand:hover{text-decoration:none;color:#000}
+.gnav-links{flex:1;display:flex;gap:32px;justify-content:center;overflow:hidden}
+.gnav-links a{color:rgba(0,0,0,.8);font-size:12px;font-weight:400;letter-spacing:-.01em;white-space:nowrap}
+.gnav-links a:hover{color:#000;text-decoration:none}
+.gnav-score{font-size:12px;font-weight:500;color:var(--text);white-space:nowrap}
+
+/* 基础区块 */
+.band{padding:clamp(56px,8vw,104px) 0}
+.band.alt{background:var(--bg-alt)}
+.band.dark{background:#000;color:#f5f5f7;--text:#f5f5f7;--text2:#a1a1a6;--text3:#86868b;--hairline:rgba(255,255,255,.16);--card:#000;--blue:#2997ff;--link:#2997ff;--red:#ff453a;--orange:#ff9f0a;--green:#30d158;--indigo:#7d7aff;--purple:#bf5af2;--teal:#40c8e0;--pink:#ff375f}
+.band-in{max-width:1024px;margin:0 auto;padding:0 22px}
+.eyebrow{font-size:17px;font-weight:600;color:var(--text2);letter-spacing:-.01em;margin-bottom:6px}
+.band.dark .eyebrow{color:#86868b}
+h2{font-size:clamp(32px,4.6vw,56px);line-height:1.07;font-weight:700;letter-spacing:-.028em;color:var(--text)}
+
+/* Hero */
+.hero{max-width:1024px;margin:0 auto;padding:clamp(48px,7vw,88px) 22px 22px;text-align:center}
+.hero .eyebrow{margin-bottom:12px}
+.hero h1{font-size:clamp(40px,6.6vw,78px);line-height:1.05;font-weight:700;letter-spacing:-.032em}
+.grad{background:linear-gradient(90deg,#0071e3 0%,#2997ff 45%,#8e5bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.grad-dark{background:linear-gradient(90deg,#2997ff 0%,#8e5bff 55%,#ff375f 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-sub{font-size:clamp(19px,2.3vw,26px);line-height:1.32;color:var(--text2);max-width:760px;margin:16px auto 0;letter-spacing:-.02em;font-weight:400}
+.heroscore{margin:26px auto 0;display:inline-flex;align-items:baseline;gap:10px}
+.hs-num{font-size:clamp(52px,8vw,88px);font-weight:700;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.hs-lab{font-size:19px;color:var(--text2);font-weight:500}
+.hs-stars{color:var(--orange);font-size:19px;letter-spacing:2px;margin-left:4px}
+.cta{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:22px;margin-top:30px}
+.btn{display:inline-block;background:#0071e3;color:#fff;font-size:17px;line-height:1.2;padding:12px 24px;border-radius:980px;letter-spacing:-.01em;font-weight:400}
+.btn:hover{background:#0077ed;text-decoration:none}
+.tlink{font-size:17px;color:#0066cc}
+.tlink span{margin-left:2px}
+.badges{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:30px}
+.badge{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:400;color:var(--text);background:var(--bg-alt);padding:7px 14px;border-radius:980px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.badge:hover{text-decoration:none;background:#e8e8ed}
+.badge i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.badge b{font-weight:600}
+.badge span{color:var(--text2)}
+.hero-meta{max-width:1024px;margin:26px auto 0;padding:0 22px;text-align:center;font-size:12px;color:var(--text3);line-height:1.5}
+
+/* 亮点 bento */
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:12px;margin-top:28px}
+.tile{grid-column:span 3;background:var(--card);border-radius:28px;padding:28px;min-height:180px;display:flex;flex-direction:column}
+.tile.wide{grid-column:span 6}
+.tile.full{grid-column:span 12}
+.t-eyebrow{font-size:14px;font-weight:600;color:var(--text2);letter-spacing:-.01em}
+.t-big{font-size:clamp(34px,4.6vw,56px);font-weight:700;letter-spacing:-.032em;line-height:1.08;margin-top:auto;padding-top:18px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.tile.wide .t-big,.tile.full .t-big{font-size:clamp(44px,6vw,72px)}
+.t-unit{font-size:17px;font-weight:400;color:var(--text2);letter-spacing:-.01em;margin-left:6px}
+.t-sub{font-size:14px;color:var(--text2);margin-top:8px;line-height:1.4}
+
+/* 分项卡片 */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
+.card{background:var(--bg-alt);border-radius:28px;padding:30px}
+.card.soft{background:var(--bg-alt)}
+.band.alt .card{background:var(--bg)}
+.item{display:flex;flex-direction:column}
+.item-top{display:flex;align-items:center;gap:12px}
+.icon{width:44px;height:44px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--tint);background:color-mix(in srgb,var(--tint) 14%,transparent)}
+.icon svg{width:24px;height:24px}
+.item-title{flex:1;min-width:0}
+.item-name{font-size:21px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+.item-sub{font-size:12px;color:var(--text2);margin-top:2px}
+.pill{font-size:12px;font-weight:600;color:var(--tint);background:color-mix(in srgb,var(--tint) 14%,transparent);padding:5px 11px;border-radius:980px;white-space:nowrap}
+.item-score{font-size:clamp(44px,4.6vw,56px);font-weight:700;letter-spacing:-.032em;line-height:1.05;margin-top:22px;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:4px}
+.item-score .unit{font-size:17px;font-weight:400;color:var(--text2);margin-left:2px;letter-spacing:-.01em}
+.item-score .stars{font-size:15px;color:var(--orange);letter-spacing:1.5px;margin-left:8px}
+.item-text{font-size:17px;color:var(--text2);margin-top:10px;letter-spacing:-.015em}
+.disclosure{margin-top:22px;border-top:1px solid var(--hairline);padding-top:14px}
+.disclosure summary{list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:17px;color:var(--link);cursor:pointer;min-height:28px}
+.disclosure summary::-webkit-details-marker{display:none}
+.disclosure summary:hover{text-decoration:underline}
+.chev{font-size:22px;line-height:1;color:var(--text2);transition:transform .2s ease;font-weight:400}
+details[open] .chev{transform:rotate(90deg)}
+.disc-body{margin-top:12px}
+table.kv{width:100%;border-collapse:collapse;font-size:14px}
+table.kv td{padding:7px 0;border-bottom:1px solid var(--hairline);color:var(--text2);vertical-align:top}
+table.kv td:last-child{text-align:right;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:14px;font-weight:500}
+table.kv tr:last-child td{border-bottom:none}
+ul.notes{margin:10px 0 0;padding-left:18px;font-size:12px;color:var(--text2);line-height:1.5}
+ul.notes li{margin:4px 0}
+
+/* 曲线（黑底） */
+.dark .band-in{padding-top:0;padding-bottom:0}
+.dark h2{margin-bottom:26px}
+.dstarts{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:12px}
+.dstat{background:#1d1d1f;border-radius:20px;padding:16px 18px}
+.dstat-l{font-size:12px;color:#a1a1a6;font-weight:500}
+.dstat-v{font-size:28px;font-weight:700;letter-spacing:-.025em;margin-top:4px;font-variant-numeric:tabular-nums;line-height:1.15}
+.dstat-u{font-size:13px;font-weight:400;color:#86868b;margin-left:4px;letter-spacing:-.01em}
+.charts{display:block;margin-top:14px}
+.chart-block{padding:26px 0 22px}
+.chart-block + .chart-block{border-top:1px solid rgba(255,255,255,.14)}
+.chart-head{display:flex;align-items:baseline;gap:10px}
+.chart-title{font-size:24px;font-weight:600;letter-spacing:-.022em;color:#f5f5f7}
+.chart-unit{font-size:14px;color:#86868b}
+.legend{display:flex;flex-wrap:wrap;gap:6px 22px;margin:8px 0 6px;font-size:14px;color:#a1a1a6}
+.lg{display:inline-flex;align-items:center;gap:8px}
+.lg i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.lg b{font-weight:500;color:#f5f5f7;font-variant-numeric:tabular-nums;margin-left:3px}
+svg.chart{width:100%;height:auto;display:block;margin-top:4px}
+.chart-grid{stroke:rgba(255,255,255,.14);stroke-width:1}
+.chart-label{fill:#86868b;font-size:11.5px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif}
+.curve-empty{font-size:17px;color:#a1a1a6;margin:18px 0 0}
+.curve-notes{margin:8px 0 0;padding:16px 0 0;border-top:1px solid rgba(255,255,255,.14);list-style:none;font-size:12px;color:#86868b;line-height:1.6}
+.curve-notes li{margin:5px 0;padding-left:12px;position:relative}
+.curve-notes li:before{content:"";position:absolute;left:0;top:7px;width:4px;height:4px;border-radius:50%;background:#6e6e73}
+
+/* 建议 */
+.advice-box{background:var(--bg);border-radius:28px;padding:6px 30px;margin-top:28px}
+.arow{display:flex;gap:14px;align-items:flex-start;padding:20px 0;border-bottom:1px solid var(--hairline)}
+.arow:last-child{border-bottom:none}
+.aic{width:26px;height:26px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--blue);background:color-mix(in srgb,var(--blue) 13%,transparent);margin-top:1px}
+.aic svg{width:15px;height:15px}
+.arow p{font-size:17px;line-height:1.47;color:var(--text)}
+
+/* 评分说明 */
+.card.soft h3{font-size:21px;font-weight:600;letter-spacing:-.02em;margin-bottom:12px}
+.card.soft p{font-size:15px;color:var(--text2);margin:8px 0;line-height:1.5}
+.card.soft p strong{color:var(--text);font-weight:600}
+table.grades{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px}
+table.grades th{text-align:left;font-weight:500;color:var(--text3);font-size:12px;padding:0 0 8px;border-bottom:1px solid var(--hairline)}
+table.grades td{padding:8px 0;border-bottom:1px solid var(--hairline);font-variant-numeric:tabular-nums}
+table.grades td:nth-child(2),table.grades td:nth-child(3),table.grades th:nth-child(2),table.grades th:nth-child(3){text-align:right}
+table.grades tr:last-child td{border-bottom:none}
+table.grades b{font-weight:600}
+ul.limits{margin:4px 0 0;padding-left:18px;font-size:14px;color:var(--text2);line-height:1.55}
+ul.limits li{margin:7px 0}
+
+/* 页脚 */
+.gfoot{background:var(--bg-alt);color:var(--text3);font-size:12px;line-height:1.6;padding:24px 0 36px}
+.gfoot-in{max-width:1024px;margin:0 auto;padding:0 22px}
+.fn{margin:0 0 6px}
+.footlinks{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.footlinks a{color:var(--text3)}
+.footlinks span{color:var(--text3)}
+
+/* 响应式 */
+@media (max-width:1000px){
+  .tile{grid-column:span 6}
+  .tile.wide{grid-column:span 6}
+  .tile.full{grid-column:span 12}
+  .gnav-links{gap:22px}
+}
+@media (max-width:734px){
+  .gnav-in{gap:14px}
+  .gnav-links{display:none}
+  .gnav-brand{flex:1}
+  .tile,.tile.wide,.tile.full{grid-column:span 12}
+  .tile{min-height:0;border-radius:24px;padding:24px}
+  .grid2{grid-template-columns:1fr}
+  .card{border-radius:24px;padding:24px}
+  .advice-box{padding:2px 22px;border-radius:24px}
+  .band.dark h2{margin-bottom:20px}
+  .chart-title{font-size:21px}
+  .hero{padding-top:56px}
+}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  .chev{transition:none}
+}
+
+</style></head><body id="top"><header class="gnav"><div class="gnav-in"><a class="gnav-brand" href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.6"/><path d="M9 2.5v3M15 2.5v3M9 18.5v3M15 18.5v3M2.5 9h3M2.5 15h3M18.5 9h3M18.5 15h3"/></svg><span>rust-bench</span></a><nav class="gnav-links" aria-label="页面导航"><a href="#highlights">亮点</a><a href="#items">分项</a><a href="#curves">曲线</a><a href="#advice">建议</a><a href="#about">评分</a></nav><span class="gnav-score">B 良好 · 2,644 分</span></div></header><main><section class="hero"><p class="eyebrow">rust-bench 跑分报告 · 2026-12-22 12:17:02 UTC</p><h1>整机性能，<span class="grad">良好</span>。</h1><p class="hero-sub">整机性能良好：各项比较均衡，没有明显短板，主流网游和单机、办公剪辑都能胜任。</p><div class="heroscore"><span class="hs-num">2,644</span><span class="hs-lab">总分</span><span class="hs-stars">★★★☆☆</span></div><div class="cta"><a class="btn" href="#curves">查看温度曲线</a><a class="tlink" href="#items">查看分项表现 <span aria-hidden="true">›</span></a></div><div class="badges"><a class="badge" href="#items"><i style="background:var(--indigo)"></i>CPU <b>A</b> 优秀 <span>5,749</span></a><a class="badge" href="#items"><i style="background:var(--blue)"></i>内存 <b>B</b> 良好 <span>1,701</span></a><a class="badge" href="#items"><i style="background:var(--blue)"></i>硬盘 <b>B</b> 良好 <span>1,718</span></a><a class="badge" href="#items"><i style="background:var(--blue)"></i>显卡 <b>B</b> 良好 <span>1,881</span></a><a class="badge" href="#items"><i style="background:var(--green)"></i>烤机 <b>P</b> 通过 <span>1,000</span></a></div></section><p class="hero-meta">1EB0F94B27D9CBF · Windows 11 (26100) (26100) · 8 核 16 线程 · 内存 23.3 GB · NVIDIA GeForce RTX 4060 Laptop GPU</p><section class="band alt" id="highlights"><div class="band-in"><p class="eyebrow">一览</p><h2>亮点。</h2><div class="bento"><div class="tile wide"><div class="t-eyebrow">综合得分</div><div class="t-big">2,644<span class="t-unit">分</span></div><div class="t-sub">B 良好 · 参考线 1000 分 = 2020 年前后主流 4 核轻薄本</div></div><div class="tile wide"><div class="t-eyebrow">CPU</div><div class="t-big">6,474<span class="t-unit">多核分</span></div><div class="t-sub">单核 4,403 分 · 8 核 16 线程</div></div><div class="tile "><div class="t-eyebrow">内存</div><div class="t-big">34.9<span class="t-unit">GB/s 多线程读</span></div><div class="t-sub">访问延迟 106 ns</div></div><div class="tile "><div class="t-eyebrow">硬盘</div><div class="t-big">4,346<span class="t-unit">MB/s 顺序读</span></div><div class="t-sub">4K 随机读 49211 IOPS</div></div><div class="tile "><div class="t-eyebrow">显卡</div><div class="t-big">1,881<span class="t-unit">Gops 通用算力</span></div><div class="t-sub">NVIDIA GeForce RTX 4060 Laptop GPU</div></div><div class="tile "><div class="t-eyebrow">烤机</div><div class="t-big">64<span class="t-unit">°C GPU 最高温</span></div><div class="t-sub">最高功耗 71 W · 15 个采样点</div></div></div></div></section><section class="band" id="items"><div class="band-in"><p class="eyebrow">各部件</p><h2>分项表现。</h2><div class="grid2"><article class="card item"><div class="item-top"><span class="icon" style="--tint:var(--indigo)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.6"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><path d="M9 2.5v3M15 2.5v3M9 18.5v3M15 18.5v3M2.5 9h3M2.5 15h3M18.5 9h3M18.5 15h3"/></svg></span><div class="item-title"><h3 class="item-name">CPU</h3><div class="item-sub">处理器</div></div><span class="pill" style="--tint:var(--indigo)">A 优秀</span></div><div class="item-score">5,749<span class="unit">分</span><span class="stars" aria-label="星级">★★★★☆</span></div><p class="item-text">8 核 16 线程。单核 4403 分：单核很强，游戏和日常操作都很跟手；多核 6474 分：多核很强，视频剪辑、3D 渲染、代码编译、多开虚拟机都轻松。</p><details class="disclosure"><summary><span>查看测试明细</span><span class="chev" aria-hidden="true">›</span></summary><div class="disc-body"><table class="kv"><tr><td>多核浮点 (MFLOP/s)</td><td>165460</td></tr><tr><td>多核哈希 (MB/s)</td><td>19203</td></tr><tr><td>多核整数 (Mops/s)</td><td>4612</td></tr><tr><td>多核得分</td><td>6474</td></tr><tr><td>单核浮点 (MFLOP/s)</td><td>12692</td></tr><tr><td>单核哈希 (MB/s)</td><td>7509</td></tr><tr><td>单核整数 (Mops/s)</td><td>335.8</td></tr><tr><td>单核得分</td><td>4403</td></tr><tr><td>逻辑线程数</td><td>16.00</td></tr></table><ul class="notes"><li>每个负载固定跑 333 ms；负载为纯 Rust 自写的整数混合 / 浮点乘加 / 字节哈希，不依赖任何商业软件代码</li></ul></div></details></article><article class="card item"><div class="item-top"><span class="icon" style="--tint:var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="10" rx="2.5"/><path d="M7 16v3.2M11 16v3.2M15 16v3.2M19 16v3.2M7 10.7h2.2M11 10.7h2.2M15 10.7h2.2"/></svg></span><div class="item-title"><h3 class="item-name">内存</h3><div class="item-sub">内存</div></div><span class="pill" style="--tint:var(--blue)">B 良好</span></div><div class="item-score">1,701<span class="unit">分</span><span class="stars" aria-label="星级">★★★☆☆</span></div><p class="item-text">多线程读取 34.9 GB/s，内存延迟 106 ns。带宽充足，属于双通道高频内存的水准；延迟正常（笔记本 DDR5 多在 90~110 ns）。</p><details class="disclosure"><summary><span>查看测试明细</span><span class="chev" aria-hidden="true">›</span></summary><div class="disc-body"><table class="kv"><tr><td>缓冲大小 (MB)</td><td>256.0</td></tr><tr><td>拷贝 (GB/s)</td><td>42.43</td></tr><tr><td>访问延迟 (ns)</td><td>106.4</td></tr><tr><td>单线程读 (GB/s)</td><td>28.26</td></tr><tr><td>多线程读 (GB/s)</td><td>34.87</td></tr><tr><td>单线程写 (GB/s)</td><td>16.93</td></tr></table><ul class="notes"><li>带宽用 256 MB 缓冲区（超过 L3）；copy 计入读+写总量；延迟为 64 MB 随机指针追逐，2000000 步</li></ul></div></details></article><article class="card item"><div class="item-top"><span class="icon" style="--tint:var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="4"/><circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="0.5" fill="currentColor"/></svg></span><div class="item-title"><h3 class="item-name">硬盘</h3><div class="item-sub">硬盘</div></div><span class="pill" style="--tint:var(--blue)">B 良好</span></div><div class="item-score">1,718<span class="unit">分</span><span class="stars" aria-label="星级">★★★☆☆</span></div><p class="item-text">顺序读 4346 MB/s、写 2955 MB/s，4K 随机读 49211 IOPS。属于高速 NVMe SSD（PCIe 4.0 级别），开机、加载软件和切换应用都很利索（测的是测试目录所在磁盘）。</p><details class="disclosure"><summary><span>查看测试明细</span><span class="chev" aria-hidden="true">›</span></summary><div class="disc-body"><table class="kv"><tr><td>测试文件 (MB)</td><td>128.0</td></tr><tr><td>队列深度</td><td>4.00</td></tr><tr><td>4K 随机读 (IOPS)</td><td>49211</td></tr><tr><td>4K 随机写 (IOPS)</td><td>66091</td></tr><tr><td>顺序读 (MB/s)</td><td>4346</td></tr><tr><td>顺序写 (MB/s)</td><td>2955</td></tr></table><ul class="notes"><li>I/O 模式: 无缓冲 (FILE_FLAG_NO_BUFFERING)；测试文件 128 MB，位于 C:\Users\R7000\AppData\Local\Temp\rbdisk；测完已删除</li></ul></div></details></article><article class="card item"><div class="item-top"><span class="icon" style="--tint:var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="7" width="19" height="10.5" rx="2.6"/><circle cx="9.2" cy="12.2" r="2.9"/><path d="M14.5 10.6h4M14.5 13.8h2.8M6 17.5v2.3M8.5 17.5v2.3"/></svg></span><div class="item-title"><h3 class="item-name">显卡</h3><div class="item-sub">显卡</div></div><span class="pill" style="--tint:var(--blue)">B 良好</span></div><div class="item-score">1,881<span class="unit">分</span><span class="stars" aria-label="星级">★★★☆☆</span></div><p class="item-text">NVIDIA GeForce RTX 4060 Laptop GPU：通用计算 1881 Gops，属于中端独显，1080p 主流游戏、轻度剪辑够用（这里测的是通用计算速度，具体游戏帧率请用 3DMark 或游戏自带基准确认）。</p><details class="disclosure"><summary><span>查看测试明细</span><span class="chev" aria-hidden="true">›</span></summary><div class="disc-body"><table class="kv"><tr><td>批次数</td><td>60.00</td></tr><tr><td>校验一致 (1=是)</td><td>1.00</td></tr><tr><td>软件回退 WARP (1=是)</td><td>0.00</td></tr><tr><td>GPU 算力 (Gops)</td><td>1881</td></tr><tr><td>每线程迭代次数</td><td>20000</td></tr><tr><td>逻辑线程数</td><td>65536</td></tr></table><ul class="notes"><li>适配器: NVIDIA GeForce RTX 4060 Laptop GPU | 后端: Vulkan | 类型: DiscreteGpu</li><li>驱动: NVIDIA</li><li>wgpu 离屏计算负载（无窗口、不依赖显示器）：每线程 20000 次迭代 × 6 次整数运算；60 批 × 8 次 dispatch</li></ul></div></details></article><article class="card item"><div class="item-top"><span class="icon" style="--tint:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3.2 2-4.2.3 1.3 1 2.1 2 2.6-.4-2.6 0-5 1-7.4z"/></svg></span><div class="item-title"><h3 class="item-name">烤机</h3><div class="item-sub">烤机稳定性</div></div><span class="pill" style="--tint:var(--green)">P 通过</span></div><div class="item-score">1,000<span class="unit">分</span><span class="stars" aria-label="星级">✓</span></div><p class="item-text">满载 15 秒（CPU + GPU 校验）没有发现计算错误，短时稳定性通过。想验证超频或散热，建议加长到 30 分钟以上，并开 HWiNFO 看温度和频率。</p><details class="disclosure"><summary><span>查看测试明细</span><span class="chev" aria-hidden="true">›</span></summary><div class="disc-body"><table class="kv"><tr><td>CPU 批次数</td><td>443744</td></tr><tr><td>CPU 校验错误</td><td>0.00</td></tr><tr><td>CPU 频率下降 (%)</td><td>0.00</td></tr><tr><td>CPU 线程数</td><td>16.00</td></tr><tr><td>错误总数</td><td>0.00</td></tr><tr><td>GPU 频率下降 (%)</td><td>0.00</td></tr><tr><td>GPU 校验错误</td><td>0.00</td></tr><tr><td>GPU dispatch 次数</td><td>1156</td></tr><tr><td>最高 CPU 占用 (%)</td><td>100.0</td></tr><tr><td>GPU 最高功耗 (W)</td><td>71.02</td></tr><tr><td>GPU 最高温度 (°C)</td><td>64.00</td></tr><tr><td>峰值内存 (GB)</td><td>11.89</td></tr><tr><td>采样间隔 (ms)</td><td>1000</td></tr><tr><td>采样点数</td><td>15.00</td></tr><tr><td>时长 (秒)</td><td>15.30</td></tr></table><ul class="notes"><li>模式: mixed，持续 15.3 秒</li><li>CPU: 16 线程跑满，每批 100000 次整数混合运算，所有线程用相同种子并比对校验值（错误检测思路与烤机软件一致），共 443744 批</li><li>GPU: NVIDIA GeForce RTX 4060 Laptop GPU [Vulkan]，完成 1156 次 dispatch，校验不一致 0 次</li><li>传感器：GPU 温度 / 功耗 / 频率 / 占用：NVIDIA NVML（显卡驱动自带，无需管理员）</li><li>传感器：CPU 温度 / 功耗：未找到 vendor\lhm\LibreHardwareMonitorLib.dll，本项未采集（配置方法见 README）</li><li>mixed / gpu 模式下 GPU 初始化与着色器编译要几秒（CPU 满载时更慢），曲线开头 GPU 占用低、频率未拉满是正常的</li><li>温度和功耗读数依赖传感器权限；长时烤机建议 30 分钟以上，并重点看是否后段降频、温度是否顶到墙</li><li>结果: 压力测试期间未发现计算校验错误</li></ul></div></details></article></div></div></section><section class="band dark" id="curves"><div class="band-in"><p class="eyebrow">压力测试 · 实时采样</p><h2>温度与功耗，<span class="grad-dark">全程可见。</span></h2><div class="dstarts"><div class="dstat"><div class="dstat-l">GPU 最高温度</div><div class="dstat-v" style="color:var(--text)">64<span class="dstat-u">°C</span></div></div><div class="dstat"><div class="dstat-l">GPU 最高功耗</div><div class="dstat-v" style="color:var(--text)">71<span class="dstat-u">W</span></div></div><div class="dstat"><div class="dstat-l">CPU 后段频率</div><div class="dstat-v" style="color:var(--green)">持平<span class="dstat-u">%</span></div></div><div class="dstat"><div class="dstat-l">GPU 后段频率</div><div class="dstat-v" style="color:var(--green)">持平<span class="dstat-u">%</span></div></div><div class="dstat"><div class="dstat-l">采样点</div><div class="dstat-v" style="color:var(--text)">15<span class="dstat-u">个</span></div></div></div><div class="charts"><div class="chart-block"><div class="chart-head"><span class="chart-title">温度</span><span class="chart-unit">°C</span></div><div class="legend"><span class="lg"><i style="background:var(--orange)"></i>GPU 温度 <b>最高 64°C · 最新 64°C</b></span></div><svg class="chart" viewBox="0 0 760 230" role="img" aria-label="温度"><line class="chart-grid" x1="46.0" y1="204.0" x2="746.0" y2="204.0"/><text class="chart-label" x="38.0" y="207.5" text-anchor="end">40</text><line class="chart-grid" x1="46.0" y1="156.5" x2="746.0" y2="156.5"/><text class="chart-label" x="38.0" y="160.0" text-anchor="end">47</text><line class="chart-grid" x1="46.0" y1="109.0" x2="746.0" y2="109.0"/><text class="chart-label" x="38.0" y="112.5" text-anchor="end">54</text><line class="chart-grid" x1="46.0" y1="61.5" x2="746.0" y2="61.5"/><text class="chart-label" x="38.0" y="65.0" text-anchor="end">60</text><line class="chart-grid" x1="46.0" y1="14.0" x2="746.0" y2="14.0"/><text class="chart-label" x="38.0" y="17.5" text-anchor="end">67</text><text class="chart-label" x="46.0" y="222.0" text-anchor="start">0 s</text><text class="chart-label" x="396.0" y="222.0" text-anchor="middle">7 s</text><text class="chart-label" x="746.0" y="222.0" text-anchor="end">14 s</text><path d="M 74.3 204.0 L 74.3 154.9 L 122.1 169.1 L 172.5 176.2 L 220.5 183.2 L 268.9 183.2 L 319.2 140.8 L 376.5 63.1 L 418.6 56.0 L 464.5 56.0 L 513.5 56.0 L 550.3 41.8 L 599.5 41.8 L 648.2 34.8 L 697.0 34.8 L 746.0 34.8 L 746.0 204.0 Z" fill="var(--orange)" fill-opacity="0.10" stroke="none"/><polyline points="74.3,154.9 122.1,169.1 172.5,176.2 220.5,183.2 268.9,183.2 319.2,140.8 376.5,63.1 418.6,56.0 464.5,56.0 513.5,56.0 550.3,41.8 599.5,41.8 648.2,34.8 697.0,34.8 746.0,34.8" fill="none" stroke="var(--orange)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="746.0" cy="34.8" r="3.6" fill="var(--orange)" stroke="var(--card)" stroke-width="2"/></svg></div><div class="chart-block"><div class="chart-head"><span class="chart-title">功耗</span><span class="chart-unit">W</span></div><div class="legend"><span class="lg"><i style="background:var(--blue)"></i>GPU 功耗 <b>最高 71W · 最新 71W</b></span></div><svg class="chart" viewBox="0 0 760 230" role="img" aria-label="功耗"><line class="chart-grid" x1="46.0" y1="204.0" x2="746.0" y2="204.0"/><text class="chart-label" x="38.0" y="207.5" text-anchor="end">0</text><line class="chart-grid" x1="46.0" y1="156.5" x2="746.0" y2="156.5"/><text class="chart-label" x="38.0" y="160.0" text-anchor="end">20</text><line class="chart-grid" x1="46.0" y1="109.0" x2="746.0" y2="109.0"/><text class="chart-label" x="38.0" y="112.5" text-anchor="end">40</text><line class="chart-grid" x1="46.0" y1="61.5" x2="746.0" y2="61.5"/><text class="chart-label" x="38.0" y="65.0" text-anchor="end">60</text><line class="chart-grid" x1="46.0" y1="14.0" x2="746.0" y2="14.0"/><text class="chart-label" x="38.0" y="17.5" text-anchor="end">80</text><text class="chart-label" x="46.0" y="222.0" text-anchor="start">0 s</text><text class="chart-label" x="396.0" y="222.0" text-anchor="middle">7 s</text><text class="chart-label" x="746.0" y="222.0" text-anchor="end">14 s</text><path d="M 74.3 204.0 L 74.3 103.4 L 122.1 159.8 L 172.5 174.7 L 220.5 187.5 L 268.9 190.7 L 319.2 160.3 L 376.5 49.3 L 418.6 47.9 L 464.5 44.9 L 513.5 49.0 L 550.3 36.4 L 599.5 35.7 L 648.2 36.3 L 697.0 36.1 L 746.0 36.5 L 746.0 204.0 Z" fill="var(--blue)" fill-opacity="0.10" stroke="none"/><polyline points="74.3,103.4 122.1,159.8 172.5,174.7 220.5,187.5 268.9,190.7 319.2,160.3 376.5,49.3 418.6,47.9 464.5,44.9 513.5,49.0 550.3,36.4 599.5,35.7 648.2,36.3 697.0,36.1 746.0,36.5" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="746.0" cy="36.5" r="3.6" fill="var(--blue)" stroke="var(--card)" stroke-width="2"/></svg></div><div class="chart-block"><div class="chart-head"><span class="chart-title">频率</span><span class="chart-unit">GHz</span></div><div class="legend"><span class="lg"><i style="background:var(--green)"></i>CPU 频率 <b>最高 3.8GHz · 最新 3.8GHz</b></span><span class="lg"><i style="background:var(--indigo)"></i>GPU 频率 <b>最高 2.6GHz · 最新 2.6GHz</b></span></div><svg class="chart" viewBox="0 0 760 230" role="img" aria-label="频率"><line class="chart-grid" x1="46.0" y1="204.0" x2="746.0" y2="204.0"/><text class="chart-label" x="38.0" y="207.5" text-anchor="end">0.0</text><line class="chart-grid" x1="46.0" y1="156.5" x2="746.0" y2="156.5"/><text class="chart-label" x="38.0" y="160.0" text-anchor="end">1.1</text><line class="chart-grid" x1="46.0" y1="109.0" x2="746.0" y2="109.0"/><text class="chart-label" x="38.0" y="112.5" text-anchor="end">2.1</text><line class="chart-grid" x1="46.0" y1="61.5" x2="746.0" y2="61.5"/><text class="chart-label" x="38.0" y="65.0" text-anchor="end">3.2</text><line class="chart-grid" x1="46.0" y1="14.0" x2="746.0" y2="14.0"/><text class="chart-label" x="38.0" y="17.5" text-anchor="end">4.3</text><text class="chart-label" x="46.0" y="222.0" text-anchor="start">0 s</text><text class="chart-label" x="396.0" y="222.0" text-anchor="middle">7 s</text><text class="chart-label" x="746.0" y="222.0" text-anchor="end">14 s</text><path d="M 74.3 204.0 L 74.3 35.1 L 122.1 35.1 L 172.5 35.1 L 220.5 35.1 L 268.9 35.1 L 319.2 35.1 L 376.5 35.1 L 418.6 35.1 L 464.5 35.1 L 513.5 35.1 L 550.3 35.1 L 599.5 35.1 L 648.2 35.1 L 697.0 35.1 L 746.0 35.1 L 746.0 204.0 Z" fill="var(--green)" fill-opacity="0.10" stroke="none"/><polyline points="74.3,35.1 122.1,35.1 172.5,35.1 220.5,35.1 268.9,35.1 319.2,35.1 376.5,35.1 418.6,35.1 464.5,35.1 513.5,35.1 550.3,35.1 599.5,35.1 648.2,35.1 697.0,35.1 746.0,35.1" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="746.0" cy="35.1" r="3.6" fill="var(--green)" stroke="var(--card)" stroke-width="2"/><path d="M 74.3 204.0 L 74.3 88.7 L 122.1 88.7 L 172.5 120.0 L 220.5 179.3 L 268.9 186.0 L 319.2 88.7 L 376.5 89.4 L 418.6 89.4 L 464.5 89.4 L 513.5 89.4 L 550.3 89.4 L 599.5 89.4 L 648.2 89.4 L 697.0 89.4 L 746.0 89.4 L 746.0 204.0 Z" fill="var(--indigo)" fill-opacity="0.10" stroke="none"/><polyline points="74.3,88.7 122.1,88.7 172.5,120.0 220.5,179.3 268.9,186.0 319.2,88.7 376.5,89.4 418.6,89.4 464.5,89.4 513.5,89.4 550.3,89.4 599.5,89.4 648.2,89.4 697.0,89.4 746.0,89.4" fill="none" stroke="var(--indigo)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="746.0" cy="89.4" r="3.6" fill="var(--indigo)" stroke="var(--card)" stroke-width="2"/></svg></div><div class="chart-block"><div class="chart-head"><span class="chart-title">占用率</span><span class="chart-unit">%</span></div><div class="legend"><span class="lg"><i style="background:var(--teal)"></i>CPU 占用 <b>最高 100% · 最新 12%</b></span><span class="lg"><i style="background:var(--pink)"></i>GPU 占用 <b>最高 99% · 最新 99%</b></span></div><svg class="chart" viewBox="0 0 760 230" role="img" aria-label="占用率"><line class="chart-grid" x1="46.0" y1="204.0" x2="746.0" y2="204.0"/><text class="chart-label" x="38.0" y="207.5" text-anchor="end">0</text><line class="chart-grid" x1="46.0" y1="156.5" x2="746.0" y2="156.5"/><text class="chart-label" x="38.0" y="160.0" text-anchor="end">28</text><line class="chart-grid" x1="46.0" y1="109.0" x2="746.0" y2="109.0"/><text class="chart-label" x="38.0" y="112.5" text-anchor="end">57</text><line class="chart-grid" x1="46.0" y1="61.5" x2="746.0" y2="61.5"/><text class="chart-label" x="38.0" y="65.0" text-anchor="end">85</text><line class="chart-grid" x1="46.0" y1="14.0" x2="746.0" y2="14.0"/><text class="chart-label" x="38.0" y="17.5" text-anchor="end">113</text><text class="chart-label" x="46.0" y="222.0" text-anchor="start">0 s</text><text class="chart-label" x="396.0" y="222.0" text-anchor="middle">7 s</text><text class="chart-label" x="746.0" y="222.0" text-anchor="end">14 s</text><path d="M 74.3 204.0 L 74.3 36.5 L 122.1 36.5 L 172.5 36.5 L 220.5 36.5 L 268.9 36.5 L 319.2 36.5 L 376.5 36.5 L 418.6 36.5 L 464.5 36.5 L 513.5 36.5 L 550.3 80.8 L 599.5 185.6 L 648.2 182.6 L 697.0 188.1 L 746.0 183.1 L 746.0 204.0 Z" fill="var(--teal)" fill-opacity="0.10" stroke="none"/><polyline points="74.3,36.5 122.1,36.5 172.5,36.5 220.5,36.5 268.9,36.5 319.2,36.5 376.5,36.5 418.6,36.5 464.5,36.5 513.5,36.5 550.3,80.8 599.5,185.6 648.2,182.6 697.0,188.1 746.0,183.1" fill="none" stroke="var(--teal)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="746.0" cy="183.1" r="3.6" fill="var(--teal)" stroke="var(--card)" stroke-width="2"/><path d="M 74.3 204.0 L 74.3 190.6 L 122.1 197.3 L 172.5 195.6 L 220.5 185.6 L 268.9 182.2 L 319.2 61.6 L 376.5 53.3 L 418.6 48.2 L 464.5 46.6 L 513.5 49.9 L 550.3 39.9 L 599.5 38.2 L 648.2 38.2 L 697.0 38.2 L 746.0 38.2 L 746.0 204.0 Z" fill="var(--pink)" fill-opacity="0.10" stroke="none"/><polyline points="74.3,190.6 122.1,197.3 172.5,195.6 220.5,185.6 268.9,182.2 319.2,61.6 376.5,53.3 418.6,48.2 464.5,46.6 513.5,49.9 550.3,39.9 599.5,38.2 648.2,38.2 697.0,38.2 746.0,38.2" fill="none" stroke="var(--pink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="746.0" cy="38.2" r="3.6" fill="var(--pink)" stroke="var(--card)" stroke-width="2"/></svg></div></div><ul class="curve-notes"><li>传感器：GPU 温度 / 功耗 / 频率 / 占用：NVIDIA NVML（显卡驱动自带，无需管理员）</li><li>传感器：CPU 温度 / 功耗：未找到 vendor\lhm\LibreHardwareMonitorLib.dll，本项未采集（配置方法见 README）</li><li>温度和功耗读数依赖传感器权限；长时烤机建议 30 分钟以上，并重点看是否后段降频、温度是否顶到墙</li></ul></div></section><section class="band alt" id="advice"><div class="band-in"><p class="eyebrow">下一步</p><h2>建议。</h2><div class="advice-box"><div class="arow"><span class="aic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span><p>内存：已能用但不算快，确认 XMP/EXPO 已开启；常开大量网页或做剪辑的话，加到 32 GB 会更从容。</p></div></div></div></section><section class="band" id="about"><div class="band-in"><p class="eyebrow">评分规则</p><h2>这个分数，怎么读。</h2><div class="grid2"><div class="card soft"><h3>核心口径</h3><p>1000 分 ≈ 2020 年前后主流 4 核轻薄本的水平，分数越高越强。分数只适合同一版本内对比自己的机器或改配置前后，不能和 3DMark、PCMark、鲁大师等商业跑分的数字直接换算。</p><p>总分 = CPU 30% · 显卡 30% · 内存 15% · 硬盘 15% 的加权几何平均；压力测试不通过时总分减半。烤机只分<strong>通过 / 未通过</strong>，不给星级。</p></div><div class="card soft"><h3>等级怎么定</h3><table class="grades"><thead><tr><th>等级</th><th>单模块</th><th>总评</th></tr></thead><tbody><tr><td><b style="color:var(--purple)">S 卓越</b></td><td>≥ 8000</td><td>≥ 7000</td></tr><tr><td><b style="color:var(--indigo)">A 优秀</b></td><td>≥ 3000</td><td>≥ 3500</td></tr><tr><td><b style="color:var(--blue)">B 良好</b></td><td>≥ 1500</td><td>≥ 1500</td></tr><tr><td><b style="color:var(--orange)">C 主流</b></td><td>≥ 800</td><td>≥ 800</td></tr><tr><td><b style="color:var(--gray)">D 入门</b></td><td>≥ 400</td><td>≥ 400</td></tr><tr><td><b style="color:var(--red)">E 待提升</b></td><td>&lt; 400</td><td>&lt; 400</td></tr></tbody></table></div><div class="card soft"><h3>这个分数的边界</h3><ul class="limits"><li>显卡分数测的是通用计算吞吐，不是游戏帧率；实际游戏表现请用 3DMark 或游戏自带 benchmark 对照。</li><li>温度 / 功耗：GPU 来自 NVIDIA NVML（无需管理员）；CPU 需管理员权限 + LibreHardwareMonitor。缺数据时对应曲线留空并注明，不估算。</li><li>短时烤机只做冒烟；认真验证稳定性、散热和超频，请跑长时烤机：<code>rust-bench burnin</code>（默认 30 分钟）。</li></ul></div><div class="card soft"><h3>报告里的测试项目</h3><p>CPU：整数混合 / 浮点乘加 / 字节哈希三类负载，单核与全线程分别计分。</p><p>内存：256 MB 缓冲区的读写拷贝 + 多线程读，以及 64 MB 随机指针追逐测延迟。</p><p>磁盘：绕过系统缓存（FILE_FLAG_NO_BUFFERING）的顺序读写和 4K 随机读写。</p><p>显卡：wgpu 离屏计算着色器（无窗口依赖），带输出校验。</p></div></div></div></section><footer class="gfoot"><div class="gfoot-in"><p class="fn">1. 分数为相对基准分：1000 分 ≈ 2020 年前后主流 4 核轻薄本，仅限同版本内横向对比。</p><p class="fn">2. 温度与功耗数据来自 NVIDIA NVML 与可选的 LibreHardwareMonitor；缺少权限或无对应硬件时显示为空，不做估算。</p><p class="fn">3. 加权几何平均: CPU 30% / GPU 30% / 内存 15% / 磁盘 15%；压力测试通过</p><div class="footlinks"><a href="#top">回到顶部</a><span aria-hidden="true">·</span><a href="https://github.com/tangmingze798/rust-bench" rel="noopener">GitHub 源码</a><span aria-hidden="true">·</span><span>rust-bench · MIT License</span></div></div></footer></main></body></html>

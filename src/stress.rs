@@ -7,7 +7,6 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 const ITERS: u64 = 100_000;
-const GIB: f64 = 1024.0 * 1024.0 * 1024.0;
 
 #[inline(never)]
 fn workload(seed: u64, iters: u64) -> u64 {
@@ -154,7 +153,7 @@ pub fn run(mode_in: &str, seconds_in: u64, interval_ms: u64) -> Section {
         sec.metrics
             .insert("cpu_errors".into(), cpu_errors.load(Ordering::Relaxed) as f64);
         sec.notes.push(format!(
-            "CPU: {} 线程跑满，每批 {} 次整数混合运算，所有线程用相同种子并比对校验值（错误检测思路与烤机软件一致），共 {} 批",
+            "CPU：{} 线程满载运行，每批 {} 次整数混合运算；所有线程使用相同种子并比对校验值（与烤机软件的错误检测思路一致），共完成 {} 批",
             threads, ITERS, batches
         ));
     }
@@ -256,7 +255,7 @@ pub fn run(mode_in: &str, seconds_in: u64, interval_ms: u64) -> Section {
     }
     if mode != "cpu" {
         sec.notes.push(
-            "mixed / gpu 模式下 GPU 初始化与着色器编译要几秒（CPU 满载时更慢），曲线开头 GPU 占用低、频率未拉满是正常的".into(),
+            "mixed / gpu 模式下 GPU 初始化与着色器编译需数秒（CPU 满载时更久），曲线起始阶段 GPU 占用率与频率偏低属正常现象".into(),
         );
     }
     if samples.is_empty() {
@@ -276,7 +275,7 @@ pub fn run(mode_in: &str, seconds_in: u64, interval_ms: u64) -> Section {
     sec.score = if errors == 0 { 1000.0 } else { 0.0 };
     sec.metrics.insert("errors".into(), errors as f64);
     sec.notes.push(
-        "温度和功耗读数依赖传感器权限；长时烤机建议 30 分钟以上，并重点看是否后段降频、温度是否顶到墙".into(),
+        "温度与功耗读数依赖传感器权限；长时烤机建议持续 30 分钟以上，并重点观察后段是否降频及温度是否接近上限".into(),
     );
     if errors == 0 {
         sec.notes

@@ -36,10 +36,14 @@ pub fn zh_name(name: &str) -> &'static str {
 }
 
 fn stars(level: usize) -> String {
-    format!("{}{}", "★".repeat(level), "☆".repeat(5usize.saturating_sub(level)))
+    format!(
+        "{}{}",
+        "★".repeat(level),
+        "☆".repeat(5usize.saturating_sub(level))
+    )
 }
 
-/// 模块分级线（1200 分 ≈ 2020 年前后主流 4 核轻薄本的参考水平）
+/// 模块分级线（1000 分 ≈ 2020 年前后主流四核轻薄本的参考水平）
 fn grade_module(score: f64) -> (&'static str, &'static str, usize) {
     if score >= 8000.0 {
         ("S", "卓越", 5)
@@ -56,7 +60,7 @@ fn grade_module(score: f64) -> (&'static str, &'static str, usize) {
     }
 }
 
-/// 总评分级线：总分是加权几何平均，所以门槛比单模块略低
+/// 总评分级线：总分是加权几何平均，门槛略低于单模块
 fn grade_total(score: f64) -> (&'static str, &'static str, usize) {
     if score >= 7000.0 {
         ("S", "卓越", 5)
@@ -81,25 +85,25 @@ fn eval_cpu(sec: &Section, machine: &MachineInfo) -> String {
     let single = m(sec, "single_score");
     let multi = m(sec, "multi_score");
     let s_note = if single >= 4000.0 {
-        "单核很强，游戏和日常操作都很跟手"
+        "单核性能优异，可满足游戏及日常操作的响应需求"
     } else if single >= 2500.0 {
-        "单核中上，网游和一般游戏不会拖后腿"
+        "单核性能良好，可满足网络游戏及一般游戏需求"
     } else if single >= 1500.0 {
-        "单核主流，日常软件够用"
+        "单核性能处于主流水平，可满足日常软件使用需求"
     } else {
-        "单核偏弱，重网页和大型软件会显得慢"
+        "单核性能偏弱，高负载网页及大型软件运行可能较慢"
     };
     let m_note = if multi >= 6000.0 {
-        "多核很强，视频剪辑、3D 渲染、代码编译、多开虚拟机都轻松"
+        "多核性能优异，可满足视频剪辑、三维渲染、代码编译及多任务处理需求"
     } else if multi >= 3000.0 {
-        "多核不错，剪辑、渲染和编程编译够用"
+        "多核性能良好，可满足剪辑、渲染及编程编译需求"
     } else if multi >= 1500.0 {
-        "多核主流，办公多任务、轻度剪辑没问题"
+        "多核性能处于主流水平，可满足办公多任务及轻度剪辑需求"
     } else {
-        "多核偏弱，适合办公、网页和影音，重负载渲染不太划算"
+        "多核性能偏弱，适用于办公、网页及影音场景，高负载渲染不具优势"
     };
     format!(
-        "{} 核 {} 线程。单核 {} 分：{}；多核 {} 分：{}。",
+        "{} 核 {} 线程。单核得分 {}：{}；多核得分 {}：{}。",
         machine.physical_cores,
         machine.logical_cores,
         fmt_num(single),
@@ -113,21 +117,21 @@ fn eval_mem(sec: &Section) -> String {
     let read = m(sec, "read_mt_gbs");
     let lat = m(sec, "latency_ns");
     let bw = if read >= 30.0 {
-        "带宽充足，属于双通道高频内存的水准"
+        "带宽充足，达到双通道高频内存水平"
     } else if read >= 18.0 {
-        "带宽正常，日常和游戏够用"
+        "带宽正常，可满足日常使用与游戏需求"
     } else {
-        "带宽偏低，可能是单通道或内存频率较低"
+        "带宽偏低，建议检查是否为单通道模式或内存频率设置偏低"
     };
     let lnote = if lat <= 85.0 {
-        "延迟低，对电竞游戏友好"
+        "延迟较低，有利于电竞类应用"
     } else if lat <= 118.0 {
-        "延迟正常（笔记本 DDR5 多在 90~110 ns）"
+        "延迟处于正常范围（笔记本 DDR5 通常在 90–110 ns）"
     } else {
-        "延迟偏高，建议进 BIOS 打开 XMP/EXPO 并确认双通道"
+        "延迟偏高，建议在 BIOS 中开启 XMP/EXPO 并确认双通道模式"
     };
     format!(
-        "多线程读取 {:.1} GB/s，内存延迟 {:.0} ns。{}；{}。",
+        "多线程读取 {:.1} GB/s，访问延迟 {:.0} ns。{}；{}。",
         read, lat, bw, lnote
     )
 }
@@ -145,17 +149,17 @@ fn eval_disk(sec: &Section) -> String {
     } else if sr >= 150.0 {
         "机械硬盘水平或接口受限"
     } else {
-        "很慢（机械硬盘或受限的移动盘/接口）"
+        "性能较低（机械硬盘或受限的移动盘/接口）"
     };
     let feel = if sr >= 1000.0 {
-        "开机、加载软件和切换应用都很利索"
+        "系统启动、软件加载及应用切换响应迅速"
     } else if sr >= 400.0 {
-        "日常够用，换成 NVMe 还能更快"
+        "可满足日常使用，更换 NVMe SSD 后可进一步提升"
     } else {
-        "是整机明显的短板，建议把系统换到 NVMe SSD"
+        "为整机主要性能瓶颈，建议将系统迁移至 NVMe SSD"
     };
     format!(
-        "顺序读 {:.0} MB/s、写 {:.0} MB/s，4K 随机读 {:.0} IOPS。属于{}，{}（测的是测试目录所在磁盘）。",
+        "顺序读 {:.0} MB/s，顺序写 {:.0} MB/s，4K 随机读 {:.0} IOPS。属于{}，{}（测试对象为测试目录所在磁盘）。",
         sr, sw, rr, kind, feel
     )
 }
@@ -171,15 +175,15 @@ fn eval_gpu(sec: &Section) -> String {
         .unwrap_or_default();
     let dev = note.split(" | ").next().unwrap_or("").to_string();
     let tier = if fb || g < 500.0 {
-        "核显或软件渲染水平，适合办公影音和网游"
+        "集成显卡或软件渲染水平，适用于办公影音及网络游戏"
     } else if g >= 8000.0 {
-        "高端独显水平，2K 高画质游戏和内容创作加速都很轻松"
+        "高端独立显卡水平，可满足 2K 高画质游戏及内容创作加速需求"
     } else if g >= 3000.0 {
-        "中高端独显，1080p/2K 游戏和渲染加速没问题"
+        "中高端独立显卡水平，可满足 1080p/2K 游戏及渲染加速需求"
     } else if g >= 1500.0 {
-        "中端独显，1080p 主流游戏、轻度剪辑够用"
+        "中端独立显卡水平，可满足 1080p 主流游戏及轻度剪辑需求"
     } else {
-        "入门独显水平，网游和轻量应用可以，大型 3A 需降低画质"
+        "入门级独立显卡水平，可满足网络游戏及轻量应用；大型 3D 游戏建议适当降低画质"
     };
     let prefix = if dev.is_empty() {
         String::new()
@@ -187,7 +191,7 @@ fn eval_gpu(sec: &Section) -> String {
         format!("{}：", dev)
     };
     format!(
-        "{}通用计算 {:.0} Gops，属于{}（这里测的是通用计算速度，具体游戏帧率请用 3DMark 或游戏自带基准确认）。",
+        "{}通用计算 {:.0} Gops，属于{}。该指标衡量通用计算性能，不代表实际游戏帧率；具体帧率请以 3DMark 或游戏内置基准为准。",
         prefix, g, tier
     )
 }
@@ -197,18 +201,18 @@ fn eval_stress(sec: &Section) -> String {
     let secs = m(sec, "seconds");
     if sec.score > 0.0 && errs == 0.0 {
         format!(
-            "满载 {:.0} 秒（CPU + GPU 校验）没有发现计算错误，短时稳定性通过。想验证超频或散热，建议加长到 30 分钟以上，并开 HWiNFO 看温度和频率。",
+            "压力测试持续 {:.0} 秒（CPU 与 GPU 校验），未发现计算错误，短时稳定性测试通过。如需验证超频或散热余量，建议将测试延长至 30 分钟以上，并配合 HWiNFO 监测温度与频率。",
             secs
         )
     } else {
         format!(
-            "发现 {:.0} 次计算校验错误：当前负载下不稳定，可能是超频/降压过猛、散热不足或供电问题。建议先恢复默认设置再测。",
+            "检测到 {:.0} 次计算校验错误：当前负载下系统不稳定，可能由超频/降压设置过于激进、散热不足或供电问题引起。建议先恢复默认设置后重新测试。",
             errs.max(1.0)
         )
     }
 }
 
-/// 给单个模块生成通俗评价条目（未知模块返回 None）
+/// 给单个模块生成评价条目（未知模块返回 None）
 pub fn item_for(sec: &Section, machine: &MachineInfo) -> Option<RatingItem> {
     let text = match sec.name.as_str() {
         "CPU" => eval_cpu(sec, machine),
@@ -241,7 +245,7 @@ pub fn item_for(sec: &Section, machine: &MachineInfo) -> Option<RatingItem> {
 fn headline(total_label: &str, items: &[RatingItem]) -> String {
     let scored: Vec<&RatingItem> = items.iter().filter(|i| i.name != "STRESS").collect();
     if scored.is_empty() {
-        return format!("整机性能{}", total_label);
+        return format!("整机性能评级为「{}」。", total_label);
     }
     let best = scored
         .iter()
@@ -252,31 +256,34 @@ fn headline(total_label: &str, items: &[RatingItem]) -> String {
         .min_by(|a, b| a.score.partial_cmp(&b.score).unwrap_or(std::cmp::Ordering::Equal))
         .unwrap();
     let usage = match total_label {
-        "卓越" => "游戏、专业渲染和重度创作都能胜任",
-        "优秀" => "1080p/2K 游戏、剪辑、编程多任务都很轻松",
-        "良好" => "主流网游和单机、办公剪辑都能胜任",
-        "主流" => "办公、网页、网课、轻度剪辑都够用",
-        "入门" => "适合日常办公和影音",
-        _ => "重负载会比较吃力，建议升级",
+        "卓越" => "可满足大型游戏、专业渲染及重度内容创作需求",
+        "优秀" => "可满足 1080p/2K 游戏、视频剪辑及多任务编程需求",
+        "良好" => "可满足主流网络游戏、单机游戏及日常办公、剪辑需求",
+        "主流" => "可满足日常办公、网页浏览、在线课程及轻度剪辑需求",
+        "入门" => "适用于日常办公与影音播放",
+        _ => "高负载场景性能不足，建议升级硬件",
     };
     let stress_failed = items
         .iter()
         .any(|i| i.name == "STRESS" && i.score <= 0.0);
     let structure = if worst.score >= 1500.0 {
-        "各项比较均衡，没有明显短板".to_string()
+        "各项表现均衡，无明显短板".to_string()
     } else {
         format!(
-            "{}最突出，{}相对偏弱",
+            "{}表现较为突出，{}相对偏弱",
             zh_name(&best.name),
             zh_name(&worst.name)
         )
     };
     let tail = if stress_failed {
-        "；但烤机没通过，先解决稳定性问题"
+        "；但压力测试未通过，建议先排查稳定性问题"
     } else {
         ""
     };
-    format!("整机性能{}：{}，{}{}。", total_label, structure, usage, tail)
+    format!(
+        "整机性能评级为「{}」：{}，{}{}。",
+        total_label, structure, usage, tail
+    )
 }
 
 pub fn build(report: &Report) -> Rating {
@@ -294,38 +301,38 @@ pub fn build(report: &Report) -> Rating {
         match it.name.as_str() {
             "CPU" => {
                 if it.score < 1500.0 {
-                    advice.push("CPU：性能偏弱，日常办公没问题；如果经常剪辑/渲染/玩大作，整机升级收益最大。".into());
+                    advice.push("CPU：性能偏弱，可满足日常办公需求；视频剪辑、渲染及大型游戏等高负载场景将明显受限，如需求较高，建议优先考虑升级 CPU 或整机。".into());
                 }
             }
             "MEMORY" => {
                 if it.score < 900.0 {
-                    advice.push("内存：进 BIOS 确认 XMP/EXPO 已开启，并检查是否双通道（内存应插在推荐的成对插槽）；带宽低会直接拖慢游戏帧率和多任务。".into());
+                    advice.push("内存：请在 BIOS 中确认已开启 XMP/EXPO，并核实是否工作在双通道模式（内存应安装于主板推荐的成对插槽）；内存带宽偏低会直接影响游戏帧率与多任务性能。".into());
                 } else if it.score < 1800.0 {
-                    advice.push("内存：已能用但不算快，确认 XMP/EXPO 已开启；常开大量网页或做剪辑的话，加到 32 GB 会更从容。".into());
+                    advice.push("内存：性能处于主流偏下水平，建议确认 XMP/EXPO 已开启；如有大量网页、剪辑或多任务需求，升级至 32 GB 可获得更充裕的余量。".into());
                 }
             }
             "DISK" => {
                 if it.score < 1200.0 {
-                    advice.push("硬盘：速度是明显短板，如果系统还在机械盘或 SATA SSD 上，换一块 NVMe SSD 是性价比最高的升级。".into());
+                    advice.push("硬盘：存储性能为当前明显短板。若系统盘仍为机械硬盘或 SATA SSD，更换 NVMe SSD 是性价比最高的升级方案。".into());
                 }
             }
             "GPU" => {
                 if it.score < 1500.0 {
-                    advice.push("显卡：图形性能偏入门，大型游戏建议适当降低画质；如果主要玩游戏，显卡是下次升级的重点。".into());
+                    advice.push("显卡：图形性能处于入门水平，运行大型游戏时建议适当降低画质；如以游戏为主要用途，可将显卡列为下次升级重点。".into());
                 }
             }
             "STRESS" => {
                 if it.score <= 0.0 {
-                    advice.push("稳定性：先恢复默认频率（关闭超频/降压），检查散热（清灰、硅脂、风道）后再跑一次 stress。".into());
+                    advice.push("稳定性：建议先恢复默认频率（关闭超频/降压设置），检查散热条件（清灰、导热硅脂、风道）后重新运行 stress 测试。".into());
                 }
             }
             _ => {}
         }
     }
     if advice.is_empty() {
-        advice.push("配置均衡，没有明显短板；想继续提升，优先加内存容量或换更快的 SSD。".into());
+        advice.push("配置整体均衡，未发现明显短板；如需进一步提升，可优先考虑增加内存容量或更换更高性能的 SSD。".into());
     } else if items.iter().all(|i| i.score >= 1500.0) {
-        advice.push("整体已经不错，没有硬伤；进一步提升可以加内存容量或升级更高端的显卡。".into());
+        advice.push("整体表现良好，无硬件短板；进一步升级可考虑增加内存容量或更换更高端显卡。".into());
     }
 
     let head = headline(label, &items);
@@ -375,13 +382,13 @@ pub fn print_card(r: &Rating) {
         println!("      {}", it.text);
     }
     println!("----------------------------------------------------");
-    println!("建议:");
+    println!("改进建议:");
     for a in &r.advice {
         println!("  - {}", a);
     }
     println!("----------------------------------------------------");
-    println!("怎么读这个分：1000 分 ≈ 2020 年前后主流 4 核轻薄本的水平，分数越高越强。");
-    println!("模块分级: S≥8000 卓越 / A≥3000 优秀 / B≥1500 良好 / C≥800 主流 / D≥400 入门 / E<400 待提升；烤机只看通过/未通过");
-    println!("总评分级: S≥7000 / A≥3500 / B≥1500 / C≥800 / D≥400（总分是加权几何平均，门槛略低于单模块）");
+    println!("评分基准：1000 分约相当于 2020 年前后主流四核轻薄本的水平，分数越高代表性能越强。");
+    println!("模块分级：S≥8000 卓越 / A≥3000 优秀 / B≥1500 良好 / C≥800 主流 / D≥400 入门 / E<400 待提升；烤机仅判定通过或未通过");
+    println!("总评分级：S≥7000 / A≥3500 / B≥1500 / C≥800 / D≥400（总分为加权几何平均，门槛略低于单模块）");
     println!("====================================================");
 }

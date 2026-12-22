@@ -47,10 +47,6 @@ impl AlignedBuf {
         AlignedBuf { ptr, layout, len }
     }
 
-    pub fn len(&self) -> usize {
-        self.len
-    }
-
     pub fn as_mut_slice(&mut self) -> &mut [u8] {
         unsafe { std::slice::from_raw_parts_mut(self.ptr, self.len) }
     }

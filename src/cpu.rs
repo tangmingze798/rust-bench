@@ -170,7 +170,7 @@ pub fn run(seconds: u64) -> Section {
     sec.metrics.insert("multi_fp_mflops".into(), m_fp_mflops);
     sec.metrics.insert("multi_hash_mbs".into(), m_hash_mbs);
     sec.notes.push(format!(
-        "每个负载固定跑 {} ms；负载为纯 Rust 自写的整数混合 / 浮点乘加 / 字节哈希，不依赖任何商业软件代码",
+        "每项负载固定运行 {} ms；负载为项目自主实现的整数混合、浮点乘加与字节哈希，不依赖任何商业软件代码",
         ms
     ));
     sec

@@ -377,20 +377,20 @@ impl Sampler {
         if self.nvml.is_some() {
             v.push("GPU 温度 / 功耗 / 频率 / 占用：NVIDIA NVML（显卡驱动自带，无需管理员）".to_string());
         } else {
-            v.push("GPU 温度 / 功耗：未检测到 NVIDIA NVML（AMD / Intel 显卡暂未接入，曲线里会缺这一项）".to_string());
+            v.push("GPU 温度 / 功耗：未检测到 NVIDIA NVML（AMD / Intel 显卡暂未接入，对应曲线将缺少该项数据）".to_string());
         }
         match &self.lhm {
             Some(b) => {
                 let st = b.state.lock().unwrap();
                 if let Some(e) = &st.error {
                     v.push(format!(
-                        "CPU 温度 / 功耗：LibreHardwareMonitor 启动失败（{}）；通常是没有管理员权限，或 vendor\\lhm 目录缺少依赖 DLL",
+                        "CPU 温度 / 功耗：LibreHardwareMonitor 启动失败（{}）；通常由于缺少管理员权限，或 vendor\\lhm 目录缺少依赖 DLL",
                         e
                     ));
                 } else if st.at.is_some() {
                     v.push("CPU 温度 / 功耗：LibreHardwareMonitor（PowerShell 桥接）".to_string());
                 } else {
-                    v.push("CPU 温度 / 功耗：已启动 LibreHardwareMonitor，但尚未读到数据（多半需要管理员权限）".to_string());
+                    v.push("CPU 温度 / 功耗：已启动 LibreHardwareMonitor，但尚未读取到数据（通常需要管理员权限）".to_string());
                 }
             }
             None => {
@@ -400,9 +400,5 @@ impl Sampler {
             }
         }
         v
-    }
-
-    pub fn source_bits(&self) -> (bool, bool) {
-        (self.nvml.is_some(), self.lhm.is_some())
     }
 }

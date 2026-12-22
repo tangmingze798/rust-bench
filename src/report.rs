@@ -50,11 +50,6 @@ impl Section {
         }
     }
 
-    pub fn metric(mut self, key: &str, value: f64) -> Self {
-        self.metrics.insert(key.to_string(), value);
-        self
-    }
-
     pub fn note(mut self, text: impl Into<String>) -> Self {
         self.notes.push(text.into());
         self

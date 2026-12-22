@@ -208,7 +208,7 @@ fn curve_band(report: &Report) -> Option<String> {
 
     let mut html = String::new();
     html.push_str("<section class=\"band dark\" id=\"curves\"><div class=\"band-in\">");
-    html.push_str("<p class=\"eyebrow\">压力测试 · 实时采样</p><h2>温度与功耗，<span class=\"grad-dark\">全程可见。</span></h2>");
+    html.push_str("<p class=\"eyebrow\">稳定性压力测试 · 时序采样</p><h2>温度与功耗曲线</h2>");
 
     let mut tiles = String::new();
     if let Some(v) = m("max_cpu_temp_c") {
@@ -291,7 +291,7 @@ fn curve_band(report: &Report) -> Option<String> {
     }
 
     if charts.is_empty() {
-        html.push_str("<p class=\"curve-empty\">本次没有读到能画曲线的传感器数据（温度 / 功耗 / 频率 / 占用都为空）。</p>");
+        html.push_str("<p class=\"curve-empty\">本次未采集到可用于绘图的数据（温度、功耗、频率与占用率均为空）。</p>");
     } else {
         html.push_str(&format!("<div class=\"charts\">{}</div>", charts));
     }
@@ -339,11 +339,11 @@ fn highlights_band(report: &Report) -> String {
         .unwrap_or_else(|| ("—".to_string(), "单项测试".to_string()));
     let total_sub = if report.rating.is_some() {
         format!(
-            "{} {} · 参考线 1000 分 = 2020 年前后主流 4 核轻薄本",
+            "评级 {} {} · 参考基准 1000 分（2020 年前后主流四核轻薄本）",
             grade, label
         )
     } else {
-        "单项测试结果".to_string()
+        "单项测试".to_string()
     };
     let full = if report.rating.is_some() { "wide" } else { "full" };
     tiles.push_str(&tile_lg(
@@ -375,8 +375,8 @@ fn highlights_band(report: &Report) -> String {
             tiles.push_str(&tile_lg(
                 "内存",
                 &format!("{:.1}", read),
-                "GB/s 多线程读",
-                &format!("访问延迟 {:.0} ns", lat),
+                "GB/s",
+                &format!("多线程读 · 访问延迟 {:.0} ns", lat),
                 "",
             ));
         }
@@ -386,8 +386,8 @@ fn highlights_band(report: &Report) -> String {
             tiles.push_str(&tile_lg(
                 "硬盘",
                 &thousands(read),
-                "MB/s 顺序读",
-                &format!("4K 随机读 {:.0} IOPS", iops),
+                "MB/s",
+                &format!("顺序读 · 4K 随机读 {:.0} IOPS", iops),
                 "",
             ));
         }
@@ -399,23 +399,20 @@ fn highlights_band(report: &Report) -> String {
             } else {
                 report.machine.gpu.clone()
             };
-            tiles.push_str(&tile_lg("显卡", &thousands(g), "Gops 通用算力", &sub, ""));
+            tiles.push_str(&tile_lg("显卡", &thousands(g), "Gops", &format!("通用计算 · {}", sub), ""));
         }
     }
     if let Some(s) = sec("STRESS") {
         let temp = metric(s, "max_gpu_temp_c").or_else(|| metric(s, "max_cpu_temp_c"));
         let power = metric(s, "max_gpu_power_w").or_else(|| metric(s, "max_cpu_power_w"));
         if let Some(t) = temp {
+            let is_gpu = metric(s, "max_gpu_temp_c").is_some();
             let mut sub = format!("{} 个采样点", s.series.len());
             if let Some(p) = power {
                 sub = format!("最高功耗 {} W · {}", short(p), sub);
             }
-            let label = if metric(s, "max_gpu_temp_c").is_some() {
-                "°C GPU 最高温"
-            } else {
-                "°C CPU 最高温"
-            };
-            tiles.push_str(&tile_lg("烤机", &short(t), label, &sub, ""));
+            sub = format!("{}最高温度 · {}", if is_gpu { "GPU " } else { "CPU " }, sub);
+            tiles.push_str(&tile_lg("烤机", &short(t), "°C", &sub, ""));
         } else {
             let res = if s.score > 0.0 { "通过" } else { "未通过" };
             tiles.push_str(&tile_lg(
@@ -429,7 +426,7 @@ fn highlights_band(report: &Report) -> String {
     }
 
     format!(
-        "<section class=\"band alt\" id=\"highlights\"><div class=\"band-in\"><p class=\"eyebrow\">一览</p><h2>亮点。</h2><div class=\"bento\">{}</div></div></section>",
+        "<section class=\"band alt\" id=\"highlights\"><div class=\"band-in\"><p class=\"eyebrow\">核心指标</p><h2>关键测试结果</h2><div class=\"bento\">{}</div></div></section>",
         tiles
     )
 }
@@ -445,7 +442,7 @@ pub fn render(report: &Report) -> String {
     html.push_str("\n</style></head><body id=\"top\">");
 
     // 全局导航栏（apple.com 风格：44px 高、毛玻璃、12px 链接）
-    html.push_str("<header class=\"gnav\"><div class=\"gnav-in\"><a class=\"gnav-brand\" href=\"#top\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2.6\"/><path d=\"M9 2.5v3M15 2.5v3M9 18.5v3M15 18.5v3M2.5 9h3M2.5 15h3M18.5 9h3M18.5 15h3\"/></svg><span>rust-bench</span></a><nav class=\"gnav-links\" aria-label=\"页面导航\"><a href=\"#highlights\">亮点</a><a href=\"#items\">分项</a>");
+    html.push_str("<header class=\"gnav\"><div class=\"gnav-in\"><a class=\"gnav-brand\" href=\"#top\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.9\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"6\" y=\"6\" width=\"12\" height=\"12\" rx=\"2.6\"/><path d=\"M9 2.5v3M15 2.5v3M9 18.5v3M15 18.5v3M2.5 9h3M2.5 15h3M18.5 9h3M18.5 15h3\"/></svg><span>rust-bench</span></a><nav class=\"gnav-links\" aria-label=\"页面导航\"><a href=\"#highlights\">总览</a><a href=\"#items\">分项测试</a>");
     if curves.is_some() {
         html.push_str("<a href=\"#curves\">曲线</a>");
     }
@@ -468,12 +465,12 @@ pub fn render(report: &Report) -> String {
     match rating_ref {
         Some(r) => {
             let (btn_href, btn_text) = if curves.is_some() {
-                ("#curves", "查看温度曲线")
+                ("#curves", "查看温度与功耗曲线")
             } else {
-                ("#items", "查看分项表现")
+                ("#items", "查看测试结果")
             };
             html.push_str(&format!(
-                "<section class=\"hero\"><p class=\"eyebrow\">rust-bench 跑分报告 · {}</p><h1>整机性能，<span class=\"grad\">{}</span>。</h1><p class=\"hero-sub\">{}</p><div class=\"heroscore\"><span class=\"hs-num\">{}</span><span class=\"hs-lab\">总分</span><span class=\"hs-stars\">{}</span></div><div class=\"cta\"><a class=\"btn\" href=\"{}\">{}</a><a class=\"tlink\" href=\"#items\">查看分项表现 <span aria-hidden=\"true\">›</span></a></div><div class=\"badges\">",
+                "<section class=\"hero\"><p class=\"eyebrow\">rust-bench 性能评估报告 · {}</p><h1>整机性能评级：<span class=\"grad\">{}</span></h1><p class=\"hero-sub\">{}</p><div class=\"heroscore\"><span class=\"hs-num\">{}</span><span class=\"hs-lab\">总分</span><span class=\"hs-stars\">{}</span></div><div class=\"cta\"><a class=\"btn\" href=\"{}\">{}</a><a class=\"tlink\" href=\"#items\">查看分项结果 <span aria-hidden=\"true\">›</span></a></div><div class=\"badges\">",
                 esc(&report.generated_at_utc),
                 esc(&r.label),
                 esc(&r.headline),
@@ -511,22 +508,22 @@ pub fn render(report: &Report) -> String {
             let title = if name == "STRESS" {
                 "烤机稳定性测试".to_string()
             } else {
-                format!("{} 测试", zh_name(&name))
+                format!("{} 性能测试", zh_name(&name))
             };
             let (btn_href, btn_text) = if curves.is_some() {
-                ("#curves", "查看温度曲线")
+                ("#curves", "查看温度与功耗曲线")
             } else {
-                ("#items", "查看测试明细")
+                ("#items", "查看测试结果")
             };
             html.push_str(&format!(
-                "<section class=\"hero\"><p class=\"eyebrow\">rust-bench 单项测试 · {}</p><h1>{}，<span class=\"grad\">{}</span>。</h1><p class=\"hero-sub\">{}</p><div class=\"cta\"><a class=\"btn\" href=\"{}\">{}</a><a class=\"tlink\" href=\"#items\">查看分项表现 <span aria-hidden=\"true\">›</span></a></div></section>",
+                "<section class=\"hero\"><p class=\"eyebrow\">rust-bench 单项测试报告 · {}</p><h1>{}：<span class=\"grad\">{}</span></h1><p class=\"hero-sub\">{}</p><div class=\"cta\"><a class=\"btn\" href=\"{}\">{}</a><a class=\"tlink\" href=\"#items\">查看分项结果 <span aria-hidden=\"true\">›</span></a></div></section>",
                 esc(&report.generated_at_utc),
                 esc(&title),
                 esc(&big),
                 esc(if is_stress {
-                    "满载计算校验已完成，详细曲线见下方。"
+                    "压力测试期间的计算校验结果与温度、功耗曲线见下方。"
                 } else {
-                    "以下为本次测试的曲线、分项与原始读数。"
+                    "以下为本次测试的详细结果、时序曲线与原始读数。"
                 }),
                 btn_href,
                 btn_text
@@ -553,7 +550,7 @@ pub fn render(report: &Report) -> String {
     html.push_str(&highlights_band(report));
 
     // 分项表现
-    html.push_str("<section class=\"band\" id=\"items\"><div class=\"band-in\"><p class=\"eyebrow\">各部件</p><h2>分项表现。</h2><div class=\"grid2\">");
+    html.push_str("<section class=\"band\" id=\"items\"><div class=\"band-in\"><p class=\"eyebrow\">测试模块</p><h2>分项测试结果</h2><div class=\"grid2\">");
     match rating_ref {
         Some(r) => {
             for it in &r.items {
@@ -587,7 +584,7 @@ pub fn render(report: &Report) -> String {
     // 建议
     if let Some(r) = rating_ref {
         if !r.items.is_empty() && !r.advice.is_empty() {
-            html.push_str("<section class=\"band alt\" id=\"advice\"><div class=\"band-in\"><p class=\"eyebrow\">下一步</p><h2>建议。</h2><div class=\"advice-box\">");
+            html.push_str("<section class=\"band alt\" id=\"advice\"><div class=\"band-in\"><p class=\"eyebrow\">优化建议</p><h2>改进建议</h2><div class=\"advice-box\">");
             for a in &r.advice {
                 html.push_str(&format!(
                     "<div class=\"arow\"><span class=\"aic\"><svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M5 12.5l4.2 4.2L19 7\"/></svg></span><p>{}</p></div>",
@@ -599,11 +596,11 @@ pub fn render(report: &Report) -> String {
     }
 
     // 评分说明
-    html.push_str("<section class=\"band\" id=\"about\"><div class=\"band-in\"><p class=\"eyebrow\">评分规则</p><h2>这个分数，怎么读。</h2><div class=\"grid2\"><div class=\"card soft\"><h3>核心口径</h3><p>1000 分 ≈ 2020 年前后主流 4 核轻薄本的水平，分数越高越强。分数只适合同一版本内对比自己的机器或改配置前后，不能和 3DMark、PCMark、鲁大师等商业跑分的数字直接换算。</p><p>总分 = CPU 30% · 显卡 30% · 内存 15% · 硬盘 15% 的加权几何平均；压力测试不通过时总分减半。烤机只分<strong>通过 / 未通过</strong>，不给星级。</p></div><div class=\"card soft\"><h3>等级怎么定</h3><table class=\"grades\"><thead><tr><th>等级</th><th>单模块</th><th>总评</th></tr></thead><tbody><tr><td><b style=\"color:var(--purple)\">S 卓越</b></td><td>≥ 8000</td><td>≥ 7000</td></tr><tr><td><b style=\"color:var(--indigo)\">A 优秀</b></td><td>≥ 3000</td><td>≥ 3500</td></tr><tr><td><b style=\"color:var(--blue)\">B 良好</b></td><td>≥ 1500</td><td>≥ 1500</td></tr><tr><td><b style=\"color:var(--orange)\">C 主流</b></td><td>≥ 800</td><td>≥ 800</td></tr><tr><td><b style=\"color:var(--gray)\">D 入门</b></td><td>≥ 400</td><td>≥ 400</td></tr><tr><td><b style=\"color:var(--red)\">E 待提升</b></td><td>&lt; 400</td><td>&lt; 400</td></tr></tbody></table></div><div class=\"card soft\"><h3>这个分数的边界</h3><ul class=\"limits\"><li>显卡分数测的是通用计算吞吐，不是游戏帧率；实际游戏表现请用 3DMark 或游戏自带 benchmark 对照。</li><li>温度 / 功耗：GPU 来自 NVIDIA NVML（无需管理员）；CPU 需管理员权限 + LibreHardwareMonitor。缺数据时对应曲线留空并注明，不估算。</li><li>短时烤机只做冒烟；认真验证稳定性、散热和超频，请跑长时烤机：<code>rust-bench burnin</code>（默认 30 分钟）。</li></ul></div><div class=\"card soft\"><h3>报告里的测试项目</h3><p>CPU：整数混合 / 浮点乘加 / 字节哈希三类负载，单核与全线程分别计分。</p><p>内存：256 MB 缓冲区的读写拷贝 + 多线程读，以及 64 MB 随机指针追逐测延迟。</p><p>磁盘：绕过系统缓存（FILE_FLAG_NO_BUFFERING）的顺序读写和 4K 随机读写。</p><p>显卡：wgpu 离屏计算着色器（无窗口依赖），带输出校验。</p></div></div></div></section>");
+    html.push_str("<section class=\"band\" id=\"about\"><div class=\"band-in\"><p class=\"eyebrow\">评分说明</p><h2>评分标准与结果解读</h2><div class=\"grid2\"><div class=\"card soft\"><h3>评分基准</h3><p>以 1000 分作为参考基准，约相当于 2020 年前后主流四核轻薄本的水平；分数越高代表性能越强。本分数仅用于同一版本内的纵向对比（同一台机器调整配置前后），不可与 3DMark、PCMark 或鲁大师等商业基准成绩直接换算。</p><p>总分采用加权几何平均：CPU 30%、显卡 30%、内存 15%、硬盘 15%；压力测试未通过时总分减半。烤机模块仅判定<strong>通过或未通过</strong>，不评定星级。</p></div><div class=\"card soft\"><h3>等级划分</h3><table class=\"grades\"><thead><tr><th>等级</th><th>单模块</th><th>总评</th></tr></thead><tbody><tr><td><b style=\"color:var(--purple)\">S 卓越</b></td><td>≥ 8000</td><td>≥ 7000</td></tr><tr><td><b style=\"color:var(--indigo)\">A 优秀</b></td><td>≥ 3000</td><td>≥ 3500</td></tr><tr><td><b style=\"color:var(--blue)\">B 良好</b></td><td>≥ 1500</td><td>≥ 1500</td></tr><tr><td><b style=\"color:var(--orange)\">C 主流</b></td><td>≥ 800</td><td>≥ 800</td></tr><tr><td><b style=\"color:var(--gray)\">D 入门</b></td><td>≥ 400</td><td>≥ 400</td></tr><tr><td><b style=\"color:var(--red)\">E 待提升</b></td><td>&lt; 400</td><td>&lt; 400</td></tr></tbody></table></div><div class=\"card soft\"><h3>适用范围与说明</h3><ul class=\"limits\"><li>显卡分数衡量通用计算吞吐能力，不代表实际游戏帧率；游戏表现请以 3DMark 或游戏内置基准测试为参考。</li><li>温度与功耗数据：GPU 来自 NVIDIA NVML（无需管理员权限）；CPU 需管理员权限配合 LibreHardwareMonitor。缺少数据时对应曲线留空并注明，系统不做估算。</li><li>短时压力测试仅用于初步验证；如需完整评估稳定性、散热与超频余量，请执行长时烤机：<code>rust-bench burnin</code>（默认 30 分钟）。</li></ul></div><div class=\"card soft\"><h3>测试项目说明</h3><p>CPU：整数混合、浮点乘加与字节哈希三类负载，分为单核与全线程两项计分。</p><p>内存：256 MB 缓冲区读写与拷贝、多线程读取，以及 64 MB 随机指针追逐延迟测试。</p><p>磁盘：绕过系统缓存（FILE_FLAG_NO_BUFFERING）的顺序读写与 4K 随机读写。</p><p>显卡：基于 wgpu 的离屏计算着色器（不依赖窗口），并对输出结果进行校验。</p></div></div></div></section>");
 
     // 页脚
     html.push_str(&format!(
-        "<footer class=\"gfoot\"><div class=\"gfoot-in\"><p class=\"fn\">1. 分数为相对基准分：1000 分 ≈ 2020 年前后主流 4 核轻薄本，仅限同版本内横向对比。</p><p class=\"fn\">2. 温度与功耗数据来自 NVIDIA NVML 与可选的 LibreHardwareMonitor；缺少权限或无对应硬件时显示为空，不做估算。</p><p class=\"fn\">3. {}</p><div class=\"footlinks\"><a href=\"#top\">回到顶部</a><span aria-hidden=\"true\">·</span><a href=\"https://github.com/tangmingze798/rust-bench\" rel=\"noopener\">GitHub 源码</a><span aria-hidden=\"true\">·</span><span>rust-bench · MIT License</span></div></div></footer>",
+        "<footer class=\"gfoot\"><div class=\"gfoot-in\"><p class=\"fn\">1. 本报告分数为相对基准分，1000 分约相当于 2020 年前后主流四核轻薄本水平，仅适用于同版本内横向对比。</p><p class=\"fn\">2. 温度与功耗数据来自 NVIDIA NVML 及可选的 LibreHardwareMonitor；当缺少相应权限或硬件支持时，对应数据为空，系统不做估算或补全。</p><p class=\"fn\">3. {}</p><div class=\"footlinks\"><a href=\"#top\">返回顶部</a><span aria-hidden=\"true\">·</span><a href=\"https://github.com/tangmingze798/rust-bench\" rel=\"noopener\">GitHub 仓库</a><span aria-hidden=\"true\">·</span><span>rust-bench · MIT License</span></div></div></footer>",
         esc(&report.scoring_note)
     ));
 

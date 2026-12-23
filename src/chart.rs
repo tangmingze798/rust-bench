@@ -49,9 +49,13 @@ pub fn render(
     let span = ymax - ymin;
     let pad = if span < 1e-9 { ymax.abs().max(1.0) * 0.1 } else { span * 0.14 };
     let mut lo = ymin - pad;
-    let hi = ymax + pad;
+    let mut hi = ymax + pad;
     if ymin >= 0.0 && lo < 0.0 {
         lo = 0.0;
+    }
+    if unit == "%" && ymax < 100.0 {
+        lo = 0.0;
+        hi = (ymax + pad).min(100.0);
     }
 
     let (w, h) = (760.0f64, 230.0f64);
@@ -80,7 +84,7 @@ pub fn render(
         let mx = vals.iter().cloned().fold(f64::NEG_INFINITY, f64::max);
         let last = *vals.last().unwrap();
         svg.push_str(&format!(
-            "<span class=\"lg\"><i style=\"background:var({})\"></i>{} <b>最高 {}{} · 最新 {}{}</b></span>",
+            "<span class=\"lg\"><i style=\"background:var({})\"></i>{} <b>最高 {}{}，最新 {}{}</b></span>",
             s.color,
             s.name,
             fmt(mx, decimals),

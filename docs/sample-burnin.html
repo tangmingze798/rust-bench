@@ -1,184 +1,230 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>rust-bench 跑分报告</title><style>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>rust-bench 电脑性能测试报告</title><style>
 
 :root{
-  --bg:#ffffff; --bg-alt:#f5f5f7; --text:#1d1d1f; --text2:#6e6e73; --text3:#86868b;
-  --hairline:rgba(0,0,0,.12); --card:#ffffff; --card-soft:#f5f5f7;
-  --blue:#0071e3; --link:#0066cc; --red:#ff3b30; --orange:#ff9500; --green:#34c759; --indigo:#5856d6; --purple:#af52de; --teal:#30b0c7; --pink:#ff2d55; --gray:#8e8e93;
+  --paper:#EDF0EE; --paper-2:#F7F9F7; --ink:#12201C; --ink-2:#3C4F49; --ink-3:#5F716B;
+  --rule:#B7C4BF; --panel:#132C26; --panel-ink:#EEF2EC; --panel-mute:#9FB5AC;
+  --signal:#F2571B; --signal-deep:#C43D09;
+  --g-s:#6B3FA0; --g-a:#2A4FC9; --g-b:#0C677E; --g-c:#A94E0B; --g-d:#56645F; --g-e:#B3261E; --g-p:#1E7A40; --g-f:#B3261E;
+  --font-display:"Songti SC","STZhongsong","STSong","SimSun","Noto Serif CJK SC",serif;
+  --font-ui:"Bahnschrift","DengXian","PingFang SC","Microsoft YaHei",sans-serif;
+  --font-num:"Bahnschrift","DIN Alternate","Segoe UI",sans-serif;
 }
-*{box-sizing:border-box;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:64px}
-body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue","Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;font-size:17px;line-height:1.47;letter-spacing:-.015em}
-a{color:var(--link);text-decoration:none}
-a:hover{text-decoration:underline}
-a:focus-visible,summary:focus-visible,.btn:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
-h1,h2,h3,p{margin:0}
-code{font-family:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;background:rgba(0,0,0,.06);padding:1px 6px;border-radius:6px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:20px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-ui);font-size:15px;line-height:1.72;font-variant-numeric:tabular-nums}
+a{color:var(--ink);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:2px solid var(--signal-deep);outline-offset:3px}
+h1,h2,h3,p,dl,dd,dt{margin:0}
+code{font-family:var(--font-num);font-size:.92em;background:rgba(18,32,28,.07);padding:1px 6px;border-radius:2px;white-space:nowrap}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
 
-/* 全局导航：44px、半透明毛玻璃、12px */
-.gnav{position:sticky;top:0;z-index:50;height:44px;background:rgba(251,251,253,.8);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid rgba(0,0,0,.16)}
-.gnav-in{max-width:1024px;height:100%;margin:0 auto;padding:0 22px;display:flex;align-items:center;gap:28px}
-.gnav-brand{display:inline-flex;align-items:center;gap:6px;color:rgba(0,0,0,.8);font-size:15px;font-weight:600;letter-spacing:-.02em}
-.gnav-brand svg{width:18px;height:18px}
-.gnav-brand:hover{text-decoration:none;color:#000}
-.gnav-links{flex:1;display:flex;gap:32px;justify-content:center;overflow:hidden}
-.gnav-links a{color:rgba(0,0,0,.8);font-size:12px;font-weight:400;letter-spacing:-.01em;white-space:nowrap}
-.gnav-links a:hover{color:#000;text-decoration:none}
-.gnav-score{font-size:12px;font-weight:500;color:var(--text);white-space:nowrap}
+/* 报告抬头：工程图标题栏 */
+.sheet{max-width:1180px;margin:0 auto;padding:0 28px}
+.sheet-top{display:flex;align-items:baseline;justify-content:space-between;gap:18px 28px;flex-wrap:wrap;padding:22px 0 14px}
+.brand{display:inline-flex;align-items:center;gap:10px}
+.brand-mark{width:19px;height:19px;color:var(--ink);flex:none;align-self:center}
+.brand-name{font-family:var(--font-num);font-weight:700;font-size:20px;letter-spacing:-.01em}
+.brand-doc{font-family:var(--font-display);font-weight:700;font-size:17px;letter-spacing:.04em}
+.index{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:13.5px}
+.index a{color:var(--ink-2);border-bottom:1px solid transparent;padding:2px 0}
+.index a:hover{color:var(--ink);border-bottom-color:var(--ink);text-decoration:none}
+.spec-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-top:2px solid var(--ink);border-bottom:1px solid var(--rule)}
+.spec-grid>div{padding:10px 14px 12px;border-left:1px solid var(--rule);min-width:0}
+.spec-grid>div:first-child{border-left:none;padding-left:0}
+.spec-grid dt{font-size:11.5px;color:var(--ink-3);letter-spacing:.03em}
+.spec-grid dd{font-size:13px;line-height:1.5;margin-top:2px;overflow-wrap:anywhere}
 
-/* 基础区块 */
-.band{padding:clamp(56px,8vw,104px) 0}
-.band.alt{background:var(--bg-alt)}
-.band.dark{background:#000;color:#f5f5f7;--text:#f5f5f7;--text2:#a1a1a6;--text3:#86868b;--hairline:rgba(255,255,255,.16);--card:#000;--blue:#2997ff;--link:#2997ff;--red:#ff453a;--orange:#ff9f0a;--green:#30d158;--indigo:#7d7aff;--purple:#bf5af2;--teal:#40c8e0;--pink:#ff375f}
-.band-in{max-width:1024px;margin:0 auto;padding:0 22px}
-.eyebrow{font-size:17px;font-weight:600;color:var(--text2);letter-spacing:-.01em;margin-bottom:6px}
-.band.dark .eyebrow{color:#86868b}
-h2{font-size:clamp(32px,4.6vw,56px);line-height:1.07;font-weight:700;letter-spacing:-.028em;color:var(--text)}
+/* 首屏：评级与读数 */
+.hero{max-width:1180px;margin:0 auto;padding:clamp(34px,5vw,68px) 28px 34px;display:grid;grid-template-columns:minmax(0,6.6fr) minmax(280px,4.4fr);gap:clamp(26px,5vw,68px);align-items:end}
+.hero h1{font-family:var(--font-display);font-weight:700;font-size:clamp(38px,5.6vw,80px);line-height:1.12;letter-spacing:.01em;margin-bottom:20px}
+.h1-line{display:block}
+.verdict{font-size:16.5px;line-height:1.85;color:var(--ink-2);max-width:31em}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:28px}
+.btn{display:inline-block;background:var(--ink);color:var(--paper-2);font-size:14.5px;line-height:1.2;padding:12px 20px;border-radius:4px;letter-spacing:.01em}
+.btn:hover{background:var(--signal-deep);text-decoration:none}
+.tlink{font-size:14.5px;color:var(--ink);border-bottom:1px solid var(--ink);padding-bottom:1px}
+.tlink:hover{text-decoration:none;color:var(--signal-deep);border-bottom-color:var(--signal-deep)}
+.readout{position:relative;background:var(--panel);color:var(--panel-ink);border-radius:5px;padding:22px 24px 18px;min-height:236px;display:flex;flex-direction:column}
+.readout-top{display:flex;justify-content:flex-start;gap:12px;font-size:12.5px;color:var(--panel-mute)}
+.digits{font-family:var(--font-num);font-weight:700;font-size:clamp(64px,8.2vw,124px);line-height:1;letter-spacing:-.04em;margin:auto 0 6px;color:#F3F5EF}
+.digits-cn{font-family:var(--font-display);font-size:clamp(44px,5.4vw,72px);letter-spacing:.06em;line-height:1.15}
+.readout-foot{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--panel-mute)}
+.stars{color:#F5B73B;font-size:15px;letter-spacing:2px}
+.ruler{height:12px;margin-top:12px;border-bottom:1px solid rgba(238,242,236,.5);background:repeating-linear-gradient(90deg,rgba(238,242,236,.45) 0 1px,transparent 1px 10%)}
+.stamp{position:absolute;top:-20px;right:-12px;transform:rotate(-5deg);display:flex;align-items:baseline;gap:8px;padding:5px 12px 6px;border:2px solid var(--signal);border-radius:3px;box-shadow:inset 0 0 0 1px var(--signal);background:var(--paper);color:var(--signal-deep);animation:stamp-in .5s cubic-bezier(.2,.9,.25,1.05) both}
+.stamp-big{font-family:var(--font-num);font-weight:700;font-size:40px;line-height:1}
+.stamp-text{font-family:var(--font-display);font-weight:700;font-size:18px;letter-spacing:.08em}
+@keyframes stamp-in{from{opacity:0;transform:rotate(-13deg) scale(1.22)}to{opacity:1;transform:rotate(-5deg) scale(1)}}
 
-/* Hero */
-.hero{max-width:1024px;margin:0 auto;padding:clamp(48px,7vw,88px) 22px 22px;text-align:center}
-.hero .eyebrow{margin-bottom:12px}
-.hero h1{font-size:clamp(40px,6.6vw,78px);line-height:1.05;font-weight:700;letter-spacing:-.032em}
-.grad{background:linear-gradient(90deg,#0071e3 0%,#2997ff 45%,#8e5bff 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.grad-dark{background:linear-gradient(90deg,#2997ff 0%,#8e5bff 55%,#ff375f 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero-sub{font-size:clamp(19px,2.3vw,26px);line-height:1.32;color:var(--text2);max-width:760px;margin:16px auto 0;letter-spacing:-.02em;font-weight:400}
-.heroscore{margin:26px auto 0;display:inline-flex;align-items:baseline;gap:10px}
-.hs-num{font-size:clamp(52px,8vw,88px);font-weight:700;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
-.hs-lab{font-size:19px;color:var(--text2);font-weight:500}
-.hs-stars{color:var(--orange);font-size:19px;letter-spacing:2px;margin-left:4px}
-.cta{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:22px;margin-top:30px}
-.btn{display:inline-block;background:#0071e3;color:#fff;font-size:17px;line-height:1.2;padding:12px 24px;border-radius:980px;letter-spacing:-.01em;font-weight:400}
-.btn:hover{background:#0077ed;text-decoration:none}
-.tlink{font-size:17px;color:#0066cc}
-.tlink span{margin-left:2px}
-.badges{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:30px}
-.badge{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:400;color:var(--text);background:var(--bg-alt);padding:7px 14px;border-radius:980px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
-.badge:hover{text-decoration:none;background:#e8e8ed}
-.badge i{width:8px;height:8px;border-radius:50%;display:inline-block}
-.badge b{font-weight:600}
-.badge span{color:var(--text2)}
-.hero-meta{max-width:1024px;margin:26px auto 0;padding:0 22px;text-align:center;font-size:12px;color:var(--text3);line-height:1.5}
+/* 分项评级条 */
+.rail{max-width:1180px;margin:0 auto;padding:0 28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));border-top:1px solid var(--ink);border-bottom:1px solid var(--ink)}
+.rail-cell{padding:13px 16px 14px 0;border-top:3px solid var(--g);display:flex;flex-direction:column;gap:2px}
+.rail-cell+.rail-cell{border-left:1px solid var(--rule);padding-left:16px}
+.rail-name{font-size:12.5px;color:var(--ink-3)}
+.rail-line{font-size:14px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.rail-line b{font-family:var(--font-num);font-size:22px;font-weight:700;color:var(--g);line-height:1.1}
+.rail-score{font-family:var(--font-num);font-size:14px;color:var(--ink-2);margin-left:auto}
 
-/* 亮点 bento */
-.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:12px;margin-top:28px}
-.tile{grid-column:span 3;background:var(--card);border-radius:28px;padding:28px;min-height:180px;display:flex;flex-direction:column}
-.tile.wide{grid-column:span 6}
-.tile.full{grid-column:span 12}
-.t-eyebrow{font-size:14px;font-weight:600;color:var(--text2);letter-spacing:-.01em}
-.t-big{font-size:clamp(34px,4.6vw,56px);font-weight:700;letter-spacing:-.032em;line-height:1.08;margin-top:auto;padding-top:18px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-.tile.wide .t-big,.tile.full .t-big{font-size:clamp(44px,6vw,72px)}
-.t-unit{font-size:17px;font-weight:400;color:var(--text2);letter-spacing:-.01em;margin-left:6px}
-.t-sub{font-size:14px;color:var(--text2);margin-top:8px;line-height:1.4}
+/* 章节标题 */
+.section{max-width:1180px;margin:0 auto;padding:clamp(40px,5.5vw,68px) 28px 0}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;padding-bottom:12px;border-bottom:2px solid var(--ink)}
+h2{font-family:var(--font-display);font-size:clamp(24px,2.8vw,34px);font-weight:700;line-height:1.25;letter-spacing:.02em}
+.sec-head p{font-size:13px;color:var(--ink-3)}
 
-/* 分项卡片 */
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
-.card{background:var(--bg-alt);border-radius:28px;padding:30px}
-.card.soft{background:var(--bg-alt)}
-.band.alt .card{background:var(--bg)}
-.item{display:flex;flex-direction:column}
-.item-top{display:flex;align-items:center;gap:12px}
-.icon{width:44px;height:44px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--tint);background:color-mix(in srgb,var(--tint) 14%,transparent)}
-.icon svg{width:24px;height:24px}
-.item-title{flex:1;min-width:0}
-.item-name{font-size:21px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
-.item-sub{font-size:12px;color:var(--text2);margin-top:2px}
-.pill{font-size:12px;font-weight:600;color:var(--tint);background:color-mix(in srgb,var(--tint) 14%,transparent);padding:5px 11px;border-radius:980px;white-space:nowrap}
-.item-score{font-size:clamp(44px,4.6vw,56px);font-weight:700;letter-spacing:-.032em;line-height:1.05;margin-top:22px;font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:4px}
-.item-score .unit{font-size:17px;font-weight:400;color:var(--text2);margin-left:2px;letter-spacing:-.01em}
-.item-score .stars{font-size:15px;color:var(--orange);letter-spacing:1.5px;margin-left:8px}
-.item-text{font-size:17px;color:var(--text2);margin-top:10px;letter-spacing:-.015em}
-.disclosure{margin-top:22px;border-top:1px solid var(--hairline);padding-top:14px}
-.disclosure summary{list-style:none;display:flex;justify-content:space-between;align-items:center;font-size:17px;color:var(--link);cursor:pointer;min-height:28px}
-.disclosure summary::-webkit-details-marker{display:none}
-.disclosure summary:hover{text-decoration:underline}
-.chev{font-size:22px;line-height:1;color:var(--text2);transition:transform .2s ease;font-weight:400}
-details[open] .chev{transform:rotate(90deg)}
-.disc-body{margin-top:12px}
-table.kv{width:100%;border-collapse:collapse;font-size:14px}
-table.kv td{padding:7px 0;border-bottom:1px solid var(--hairline);color:var(--text2);vertical-align:top}
-table.kv td:last-child{text-align:right;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:14px;font-weight:500}
+/* 数据台账（可展开行） */
+.ledger{border-bottom:1px solid var(--rule)}
+.lrow{border-bottom:1px solid var(--rule)}
+.lrow:last-child{border-bottom:none}
+.lrow summary{list-style:none;display:grid;grid-template-columns:88px minmax(0,1.05fr) minmax(0,1.35fr) 86px 18px;align-items:center;gap:14px;padding:18px 6px;cursor:pointer}
+.lrow summary::-webkit-details-marker{display:none}
+.lrow summary:hover{background:var(--paper-2)}
+.l-tag{font-family:var(--font-display);font-size:19px;font-weight:700;letter-spacing:.03em;align-self:start;padding-top:8px}
+.l-main{display:flex;align-items:baseline;gap:8px;min-width:0;flex-wrap:wrap}
+.l-val{font-family:var(--font-num);font-size:40px;font-weight:700;line-height:1;letter-spacing:-.025em}
+.l-val.cn{font-family:var(--font-display);font-size:27px;letter-spacing:.05em}
+.l-unit{font-size:12.5px;color:var(--ink-2);white-space:nowrap}
+.l-sub{font-size:13px;line-height:1.55;color:var(--ink-2)}
+.l-grade{font-size:13.5px;font-weight:600;white-space:nowrap;text-align:right}
+.l-toggle{position:relative;width:14px;height:14px;justify-self:end}
+.l-toggle::before,.l-toggle::after{content:"";position:absolute;left:1px;right:1px;top:6px;height:1.6px;background:var(--ink)}
+.l-toggle::after{transform:rotate(90deg);transition:transform .18s ease}
+details[open] .l-toggle::after{transform:rotate(0)}
+.l-body{padding:2px 6px 26px 102px}
+.l-text{font-size:14.5px;line-height:1.8;color:var(--ink-2);max-width:44em;margin-bottom:12px}
+table.kv{width:100%;border-collapse:collapse;font-size:13px}
+table.kv td{padding:6px 0;border-bottom:1px solid var(--rule);color:var(--ink-2);vertical-align:top}
+table.kv td:last-child{text-align:right;font-family:var(--font-num);color:var(--ink);white-space:nowrap;padding-left:14px;font-size:13.5px}
 table.kv tr:last-child td{border-bottom:none}
-ul.notes{margin:10px 0 0;padding-left:18px;font-size:12px;color:var(--text2);line-height:1.5}
-ul.notes li{margin:4px 0}
+ul.notes{margin:10px 0 0;padding-left:16px;font-size:12.5px;line-height:1.7;color:var(--ink-3)}
+ul.notes li{margin:3px 0}
 
-/* 曲线（黑底） */
-.dark .band-in{padding-top:0;padding-bottom:0}
-.dark h2{margin-bottom:26px}
-.dstarts{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:12px}
-.dstat{background:#1d1d1f;border-radius:20px;padding:16px 18px}
-.dstat-l{font-size:12px;color:#a1a1a6;font-weight:500}
-.dstat-v{font-size:28px;font-weight:700;letter-spacing:-.025em;margin-top:4px;font-variant-numeric:tabular-nums;line-height:1.15}
-.dstat-u{font-size:13px;font-weight:400;color:#86868b;margin-left:4px;letter-spacing:-.01em}
-.charts{display:block;margin-top:14px}
-.chart-block{padding:26px 0 22px}
-.chart-block + .chart-block{border-top:1px solid rgba(255,255,255,.14)}
+/* 曲线记录：深色绘图台 */
+.plot-band{margin-top:clamp(40px,5.5vw,68px);padding:clamp(36px,4.5vw,56px) 0 34px;background-color:var(--panel);background-image:linear-gradient(rgba(238,242,236,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(238,242,236,.045) 1px,transparent 1px);background-size:28px 28px;color:var(--panel-ink);--card:#132C26;--red:#FF7043;--orange:#F5B73B;--purple:#C7A0FF;--blue:#7FA3FF;--green:#8BD86B;--indigo:#B3A2FF;--teal:#57D6C7;--pink:#FF86B3}
+.plot-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px 24px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid rgba(238,242,236,.32)}
+.plot-band h2{color:var(--panel-ink)}
+.plot-head p{font-size:12.5px;color:var(--panel-mute)}
+.tape{display:flex;flex-wrap:wrap;margin:22px 0 4px;border-top:1px solid rgba(238,242,236,.24);border-bottom:1px solid rgba(238,242,236,.24);padding:12px 0}
+.tape-item{padding:0 24px;border-left:1px solid rgba(238,242,236,.16);min-width:112px}
+.tape-item:first-child{border-left:none;padding-left:0}
+.tape-item dt{font-size:11.5px;color:var(--panel-mute)}
+.tape-item dd{font-family:var(--font-num);font-size:23px;font-weight:600;line-height:1.3;margin-top:2px;color:var(--panel-ink)}
+.tape-unit{font-size:11.5px;font-weight:400;color:var(--panel-mute);margin-left:4px}
+.plots{margin-top:8px}
+.chart-block{padding:24px 0 16px}
+.chart-block+.chart-block{border-top:1px solid rgba(238,242,236,.16)}
 .chart-head{display:flex;align-items:baseline;gap:10px}
-.chart-title{font-size:24px;font-weight:600;letter-spacing:-.022em;color:#f5f5f7}
-.chart-unit{font-size:14px;color:#86868b}
-.legend{display:flex;flex-wrap:wrap;gap:6px 22px;margin:8px 0 6px;font-size:14px;color:#a1a1a6}
-.lg{display:inline-flex;align-items:center;gap:8px}
-.lg i{width:10px;height:10px;border-radius:50%;display:inline-block}
-.lg b{font-weight:500;color:#f5f5f7;font-variant-numeric:tabular-nums;margin-left:3px}
+.chart-title{font-family:var(--font-ui);font-weight:600;font-size:19px;letter-spacing:.02em;color:var(--panel-ink)}
+.chart-unit{font-size:12px;color:var(--panel-mute)}
+.legend{display:flex;flex-wrap:wrap;gap:5px 22px;margin:7px 0 2px;font-size:12.5px;color:var(--panel-mute)}
+.lg{display:inline-flex;align-items:center;gap:7px}
+.lg i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.lg b{font-family:var(--font-num);font-weight:600;color:var(--panel-ink);margin-left:2px}
 svg.chart{width:100%;height:auto;display:block;margin-top:4px}
-.chart-grid{stroke:rgba(255,255,255,.14);stroke-width:1}
-.chart-label{fill:#86868b;font-size:11.5px;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif}
-.curve-empty{font-size:17px;color:#a1a1a6;margin:18px 0 0}
-.curve-notes{margin:8px 0 0;padding:16px 0 0;border-top:1px solid rgba(255,255,255,.14);list-style:none;font-size:12px;color:#86868b;line-height:1.6}
-.curve-notes li{margin:5px 0;padding-left:12px;position:relative}
-.curve-notes li:before{content:"";position:absolute;left:0;top:7px;width:4px;height:4px;border-radius:50%;background:#6e6e73}
+.chart-grid{stroke:rgba(238,242,236,.15);stroke-width:1}
+.chart-label{fill:#9FB5AC;font-size:11px;font-family:var(--font-num)}
+.plot-empty{font-size:14px;color:var(--panel-mute);margin:16px 0 0}
+.plot-notes{margin:10px 0 0;padding:14px 0 0;border-top:1px solid rgba(238,242,236,.2);list-style:none;font-size:12px;line-height:1.7;color:var(--panel-mute)}
+.plot-notes li{padding-left:12px;position:relative;margin:4px 0}
+.plot-notes li::before{content:"";position:absolute;left:0;top:.72em;width:4px;height:4px;background:var(--panel-mute)}
 
 /* 建议 */
-.advice-box{background:var(--bg);border-radius:28px;padding:6px 30px;margin-top:28px}
-.arow{display:flex;gap:14px;align-items:flex-start;padding:20px 0;border-bottom:1px solid var(--hairline)}
-.arow:last-child{border-bottom:none}
-.aic{width:26px;height:26px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--blue);background:color-mix(in srgb,var(--blue) 13%,transparent);margin-top:1px}
-.aic svg{width:15px;height:15px}
-.arow p{font-size:17px;line-height:1.47;color:var(--text)}
+.advice{list-style:none;margin:6px 0 0;padding:0;border-bottom:1px solid var(--rule)}
+.advice li{position:relative;padding:15px 0 15px 24px;border-bottom:1px solid var(--rule);font-size:15px;line-height:1.8}
+.advice li:last-child{border-bottom:none}
+.advice li::before{content:"";position:absolute;left:2px;top:1.5em;width:8px;height:8px;background:var(--signal)}
 
-/* 评分说明 */
-.card.soft h3{font-size:21px;font-weight:600;letter-spacing:-.02em;margin-bottom:12px}
-.card.soft p{font-size:15px;color:var(--text2);margin:8px 0;line-height:1.5}
-.card.soft p strong{color:var(--text);font-weight:600}
-table.grades{width:100%;border-collapse:collapse;font-size:14px;margin-top:4px}
-table.grades th{text-align:left;font-weight:500;color:var(--text3);font-size:12px;padding:0 0 8px;border-bottom:1px solid var(--hairline)}
-table.grades td{padding:8px 0;border-bottom:1px solid var(--hairline);font-variant-numeric:tabular-nums}
-table.grades td:nth-child(2),table.grades td:nth-child(3),table.grades th:nth-child(2),table.grades th:nth-child(3){text-align:right}
-table.grades tr:last-child td{border-bottom:none}
-table.grades b{font-weight:600}
-ul.limits{margin:4px 0 0;padding-left:18px;font-size:14px;color:var(--text2);line-height:1.55}
-ul.limits li{margin:7px 0}
+/* 评分标准 */
+.scale-block{margin-top:22px;padding-bottom:8px}
+.scale-caption{font-size:13px;color:var(--ink-2)}
+.scale{position:relative;margin-top:34px}
+.scale-bar{display:flex;height:28px}
+.seg{display:flex;align-items:center;justify-content:center;font-family:var(--font-num);font-size:12px;font-weight:600;color:var(--ink)}
+.s-e{background:#D6DFDB;color:var(--ink-2)}
+.s-d{background:#BACBC4;color:var(--ink)}
+.s-c{background:#95B4AA;color:var(--ink)}
+.s-b{background:#5E9386;color:#F3F5EF}
+.s-a{background:#2C6E62;color:#F3F5EF}
+.s-s{background:var(--panel);color:#F3F5EF}
+.pin{position:absolute;top:-24px;bottom:0;width:0;border-left:1.5px solid var(--signal-deep)}
+.pin b{position:absolute;top:0;left:0;transform:translateX(-50%);background:var(--signal-deep);color:#F7F9F7;font-family:var(--font-num);font-weight:600;font-size:12.5px;line-height:1;padding:4px 7px;border-radius:2px;white-space:nowrap}
+.ticks{position:relative;height:20px;margin-top:5px;font-family:var(--font-num);font-size:11px;color:var(--ink-3)}
+.ticks span{position:absolute;transform:translateX(-50%)}
+.ticks span:first-child{transform:none}
+.ticks span:last-child{transform:translateX(-100%)}
+.std-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(26px,5vw,64px);margin-top:30px;padding-top:24px;border-top:2px solid var(--ink)}
+.std-col h3{font-family:var(--font-display);font-size:19px;font-weight:700;letter-spacing:.02em;margin:26px 0 8px}
+.std-col h3:first-child{margin-top:0}
+.std-col p{font-size:14.5px;line-height:1.85;color:var(--ink-2);margin:8px 0}
+.std-col p strong{color:var(--ink);font-weight:600}
+.formula{margin:14px 0;padding:10px 0 10px 16px;border-left:3px solid var(--ink);font-family:var(--font-num);font-size:15.5px;line-height:1.75;color:var(--ink)}
+table.grades{width:100%;border-collapse:collapse;font-size:13.5px}
+table.grades th{text-align:left;font-size:11.5px;font-weight:500;color:var(--ink-3);padding:0 0 7px;border-bottom:1px solid var(--ink);letter-spacing:.03em}
+table.grades td{padding:8px 0;border-bottom:1px solid var(--rule)}
+table.grades td:nth-child(2),table.grades td:nth-child(3),table.grades th:nth-child(2),table.grades th:nth-child(3){text-align:right;font-family:var(--font-num);font-size:13.5px}
+table.grades b{font-family:var(--font-ui);font-weight:600}
+ul.limits{margin:4px 0 0;padding-left:17px;font-size:14px;line-height:1.8;color:var(--ink-2)}
+ul.limits li{margin:5px 0}
+dl.tests{display:grid;grid-template-columns:auto 1fr;gap:7px 18px;margin-top:4px;font-size:14px;line-height:1.75}
+dl.tests dt{font-weight:600;color:var(--ink);white-space:nowrap}
+dl.tests dd{color:var(--ink-2)}
 
 /* 页脚 */
-.gfoot{background:var(--bg-alt);color:var(--text3);font-size:12px;line-height:1.6;padding:24px 0 36px}
-.gfoot-in{max-width:1024px;margin:0 auto;padding:0 22px}
-.fn{margin:0 0 6px}
-.footlinks{margin-top:14px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
-.footlinks a{color:var(--text3)}
-.footlinks span{color:var(--text3)}
+.colophon{margin-top:clamp(40px,5.5vw,68px);padding:22px 0 34px;border-top:1px solid var(--rule);font-size:12px;line-height:1.75;color:var(--ink-3)}
+.colophon p{margin:0 0 4px}
+.colophon-line{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 18px;margin-top:14px;padding-top:10px;border-top:1px solid var(--rule)}
+.colophon-line a{color:var(--ink-2);border-bottom:1px solid var(--rule)}
 
 /* 响应式 */
-@media (max-width:1000px){
-  .tile{grid-column:span 6}
-  .tile.wide{grid-column:span 6}
-  .tile.full{grid-column:span 12}
-  .gnav-links{gap:22px}
+@media (max-width:1040px){
+  .spec-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .spec-grid>div:nth-child(4){border-left:none;padding-left:0}
+  .spec-grid>div:nth-child(n+4){border-top:1px solid var(--rule)}
+  .lrow summary{grid-template-columns:76px minmax(0,1fr) minmax(0,1fr) 80px 18px;gap:10px}
+  .l-body{padding-left:86px}
 }
-@media (max-width:734px){
-  .gnav-in{gap:14px}
-  .gnav-links{display:none}
-  .gnav-brand{flex:1}
-  .tile,.tile.wide,.tile.full{grid-column:span 12}
-  .tile{min-height:0;border-radius:24px;padding:24px}
-  .grid2{grid-template-columns:1fr}
-  .card{border-radius:24px;padding:24px}
-  .advice-box{padding:2px 22px;border-radius:24px}
-  .band.dark h2{margin-bottom:20px}
-  .chart-title{font-size:21px}
-  .hero{padding-top:56px}
+@media (max-width:880px){
+  .hero{grid-template-columns:1fr;align-items:start}
+  .readout{min-height:190px}
+  .digits{font-size:clamp(64px,14vw,104px)}
+  .std-grid{grid-template-columns:1fr}
+  .stamp{right:8px}
+}
+@media (max-width:680px){
+  .wrap,.sheet,.rail{padding-left:18px;padding-right:18px}
+  .hero{padding-left:18px;padding-right:18px}
+  .section{padding-left:18px;padding-right:18px}
+  .spec-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .spec-grid>div:nth-child(3),.spec-grid>div:nth-child(5){border-left:none;padding-left:0}
+  .spec-grid>div:nth-child(4){border-left:1px solid var(--rule);padding-left:14px}
+  .spec-grid>div:nth-child(n+3){border-top:1px solid var(--rule)}
+  .lrow summary{grid-template-columns:64px minmax(0,1fr) 18px;grid-template-areas:"tag main toggle" "tag sub sub" "tag grade grade";row-gap:4px;align-items:start;padding:16px 4px}
+  .l-tag{grid-area:tag;padding-top:4px;font-size:17px}
+  .l-main{grid-area:main;flex-wrap:nowrap}
+  .l-val{font-size:32px}
+  .l-sub{grid-area:sub;font-size:12.5px}
+  .l-grade{grid-area:grade;text-align:left}
+  .l-toggle{grid-area:toggle;margin-top:8px}
+  .l-body{padding:2px 4px 22px 4px}
+  .tape{padding:8px 0}
+  .tape-item{padding:6px 16px;border-left:none;min-width:50%}
+  .tape-item:nth-child(odd){padding-left:0}
+  .tape-item:nth-child(even){border-left:1px solid rgba(238,242,236,.16)}
+  .rail{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rail-cell{padding:11px 12px 12px 0}
+  .rail-cell+.rail-cell{border-left:none;padding-left:0}
+  .rail-cell:nth-child(even){border-left:1px solid var(--rule);padding-left:12px}
+  .digits{font-size:clamp(56px,17vw,88px)}
 }
 @media (prefers-reduced-motion: reduce){
   html{scroll-behavior:auto}
-  .chev{transition:none}
+  .stamp{animation:none}
+  .l-toggle::after{transition:none}
+}
+@media print{
+  .plot-band{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .stamp{animation:none}
 }
 
-</style></head><body id="top"><header class="gnav"><div class="gnav-in"><a class="gnav-brand" href="#top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2.6"/><path d="M9 2.5v3M15 2.5v3M9 18.5v3M15 18.5v3M2.5 9h3M2.5 15h3M18.5 9h3M18.5 15h3"/></svg><span>rust-bench</span></a><nav class="gnav-links" aria-label="页面导航"><a href="#highlights">总览</a><a href="#items">分项测试</a><a href="#curves">曲线</a><a href="#about">评分</a></nav><span class="gnav-score">单项测试</span></div></header><main><section class="hero"><p class="eyebrow">rust-bench 单项测试报告 · 2026-12-22 12:24:36 UTC</p><h1>烤机稳定性测试：<span class="grad">通过</span></h1><p class="hero-sub">压力测试期间的计算校验结果与温度、功耗曲线见下方。</p><div class="cta"><a class="btn" href="#curves">查看温度与功耗曲线</a><a class="tlink" href="#items">查看分项结果 <span aria-hidden="true">›</span></a></div></section><p class="hero-meta">1EB0F94B27D9CBF · Windows 11 (26100) (26100) · 8 核 16 线程 · 内存 23.3 GB</p><section class="band alt" id="highlights"><div class="band-in"><p class="eyebrow">核心指标</p><h2>关键测试结果</h2><div class="bento"><div class="tile full"><div class="t-eyebrow">综合得分</div><div class="t-big">1,000<span class="t-unit">分</span></div><div class="t-sub">单项测试</div></div><div class="tile "><div class="t-eyebrow">烤机</div><div class="t-big">64<span class="t-unit">°C</span></div><div class="t-sub">GPU 最高温度 · 最高功耗 73.6 W · 32 个采样点</div></div></div></div></section><section class="band" id="items"><div class="band-in"><p class="eyebrow">测试模块</p><h2>分项测试结果</h2><div class="grid2"><article class="card item"><div class="item-top"><span class="icon" style="--tint:var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c2 3 5 5 5 9a5 5 0 0 1-10 0c0-2 1-3.2 2-4.2.3 1.3 1 2.1 2 2.6-.4-2.6 0-5 1-7.4z"/></svg></span><div class="item-title"><h3 class="item-name">烤机</h3><div class="item-sub">烤机稳定性</div></div><span class="pill" style="--tint:var(--green)">P 通过</span></div><div class="item-score">1,000<span class="unit">分</span><span class="stars" aria-label="星级">✓</span></div><p class="item-text">压力测试持续 31 秒（CPU 与 GPU 校验），未发现计算错误，短时稳定性测试通过。如需验证超频或散热余量，建议将测试延长至 30 分钟以上，并配合 HWiNFO 监测温度与频率。</p><details class="disclosure"><summary><span>查看测试明细</span><span class="chev" aria-hidden="true">›</span></summary><div class="disc-body"><table class="kv"><tr><td>CPU 批次数</td><td>908173</td></tr><tr><td>CPU 校验错误</td><td>0.00</td></tr><tr><td>CPU 频率下降 (%)</td><td>0.00</td></tr><tr><td>CPU 线程数</td><td>16.00</td></tr><tr><td>错误总数</td><td>0.00</td></tr><tr><td>GPU 频率下降 (%)</td><td>0.00</td></tr><tr><td>GPU 校验错误</td><td>0.00</td></tr><tr><td>GPU dispatch 次数</td><td>3128</td></tr><tr><td>最高 CPU 占用 (%)</td><td>100.0</td></tr><tr><td>GPU 最高功耗 (W)</td><td>73.58</td></tr><tr><td>GPU 最高温度 (°C)</td><td>64.00</td></tr><tr><td>峰值内存 (GB)</td><td>11.80</td></tr><tr><td>采样间隔 (ms)</td><td>1000</td></tr><tr><td>采样点数</td><td>32.00</td></tr><tr><td>时长 (秒)</td><td>31.41</td></tr></table><ul class="notes"><li>模式: mixed，持续 31.4 秒</li><li>CPU：16 线程满载运行，每批 100000 次整数混合运算；所有线程使用相同种子并比对校验值（与烤机软件的错误检测思路一致），共完成 908173 批</li><li>GPU: NVIDIA GeForce RTX 4060 Laptop GPU [Vulkan]，完成 3128 次 dispatch，校验不一致 0 次</li><li>传感器：GPU 温度 / 功耗 / 频率 / 占用：NVIDIA NVML（显卡驱动自带，无需管理员）</li><li>传感器：CPU 温度 / 功耗：未找到 vendor\lhm\LibreHardwareMonitorLib.dll，本项未采集（配置方法见 README）</li><li>mixed / gpu 模式下 GPU 初始化与着色器编译需数秒（CPU 满载时更久），曲线起始阶段 GPU 占用率与频率偏低属正常现象</li><li>温度与功耗读数依赖传感器权限；长时烤机建议持续 30 分钟以上，并重点观察后段是否降频及温度是否接近上限</li><li>结果: 压力测试期间未发现计算校验错误</li></ul></div></details></article></div></div></section><section class="band dark" id="curves"><div class="band-in"><p class="eyebrow">稳定性压力测试 · 时序采样</p><h2>温度与功耗曲线</h2><div class="dstarts"><div class="dstat"><div class="dstat-l">GPU 最高温度</div><div class="dstat-v" style="color:var(--text)">64<span class="dstat-u">°C</span></div></div><div class="dstat"><div class="dstat-l">GPU 最高功耗</div><div class="dstat-v" style="color:var(--text)">73.6<span class="dstat-u">W</span></div></div><div class="dstat"><div class="dstat-l">CPU 后段频率</div><div class="dstat-v" style="color:var(--green)">持平<span class="dstat-u">%</span></div></div><div class="dstat"><div class="dstat-l">GPU 后段频率</div><div class="dstat-v" style="color:var(--green)">持平<span class="dstat-u">%</span></div></div><div class="dstat"><div class="dstat-l">采样点</div><div class="dstat-v" style="color:var(--text)">32<span class="dstat-u">个</span></div></div></div><div class="charts"><div class="chart-block"><div class="chart-head"><span class="chart-title">温度</span><span class="chart-unit">°C</span></div><div class="legend"><span class="lg"><i style="background:var(--orange)"></i>GPU 温度 <b>最高 64°C · 最新 64°C</b></span></div><svg class="chart" viewBox="0 0 760 230" role="img" aria-label="温度"><line class="chart-grid" x1="46.0" y1="204.0" x2="746.0" y2="204.0"/><text class="chart-label" x="38.0" y="207.5" text-anchor="end">39</text><line class="chart-grid" x1="46.0" y1="156.5" x2="746.0" y2="156.5"/><text class="chart-label" x="38.0" y="160.0" text-anchor="end">46</text><line class="chart-grid" x1="46.0" y1="109.0" x2="746.0" y2="109.0"/><text class="chart-label" x="38.0" y="112.5" text-anchor="end">53</text><line class="chart-grid" x1="46.0" y1="61.5" x2="746.0" y2="61.5"/><text class="chart-label" x="38.0" y="65.0" text-anchor="end">60</text><line class="chart-grid" x1="46.0" y1="14.0" x2="746.0" y2="14.0"/><text class="chart-label" x="38.0" y="17.5" text-anchor="end">67</text><text class="chart-label" x="46.0" y="222.0" text-anchor="start">0 s</text><text class="chart-label" x="396.0" y="222.0" text-anchor="middle">16 s</text><text class="chart-label" x="746.0" y="222.0" text-anchor="end">31 s</text><path d="M 58.7 204.0 L 58.7 163.0 L 76.8 176.5 L 103.2 176.5 L 125.6 176.5 L 147.7 183.2 L 170.7 183.2 L 192.8 142.7 L 210.4 61.8 L 232.2 55.0 L 254.6 48.3 L 276.9 61.8 L 299.4 48.3 L 321.7 48.3 L 344.0 48.3 L 366.4 48.3 L 388.8 48.3 L 411.1 48.3 L 433.5 48.3 L 455.8 48.3 L 478.2 48.3 L 500.5 48.3 L 522.9 41.5 L 545.1 41.5 L 567.6 41.5 L 590.0 34.8 L 611.9 41.5 L 634.2 41.5 L 656.6 34.8 L 678.9 34.8 L 701.3 34.8 L 723.6 41.5 L 746.0 34.8 L 746.0 204.0 Z" fill="var(--orange)" fill-opacity="0.10" stroke="none"/><polyline points="58.7,163.0 76.8,176.5 103.2,176.5 125.6,176.5 147.7,183.2 170.7,183.2 192.8,142.7 210.4,61.8 232.2,55.0 254.6,48.3 276.9,61.8 299.4,48.3 321.7,48.3 344.0,48.3 366.4,48.3 388.8,48.3 411.1,48.3 433.5,48.3 455.8,48.3 478.2,48.3 500.5,48.3 522.9,41.5 545.1,41.5 567.6,41.5 590.0,34.8 611.9,41.5 634.2,41.5 656.6,34.8 678.9,34.8 701.3,34.8 723.6,41.5 746.0,34.8" fill="none" stroke="var(--orange)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="746.0" cy="34.8" r="3.6" fill="var(--orange)" stroke="var(--card)" stroke-width="2"/></svg></div><div class="chart-block"><div class="chart-head"><span class="chart-title">功耗</span><span class="chart-unit">W</span></div><div class="legend"><span class="lg"><i style="background:var(--blue)"></i>GPU 功耗 <b>最高 74W · 最新 72W</b></span></div><svg class="chart" viewBox="0 0 760 230" role="img" aria-label="功耗"><line class="chart-grid" x1="46.0" y1="204.0" x2="746.0" y2="204.0"/><text class="chart-label" x="38.0" y="207.5" text-anchor="end">0</text><line class="chart-grid" x1="46.0" y1="156.5" x2="746.0" y2="156.5"/><text class="chart-label" x="38.0" y="160.0" text-anchor="end">21</text><line class="chart-grid" x1="46.0" y1="109.0" x2="746.0" y2="109.0"/><text class="chart-label" x="38.0" y="112.5" text-anchor="end">42</text><line class="chart-grid" x1="46.0" y1="61.5" x2="746.0" y2="61.5"/><text class="chart-label" x="38.0" y="65.0" text-anchor="end">62</text><line class="chart-grid" x1="46.0" y1="14.0" x2="746.0" y2="14.0"/><text class="chart-label" x="38.0" y="17.5" text-anchor="end">83</text><text class="chart-label" x="46.0" y="222.0" text-anchor="start">0 s</text><text class="chart-label" x="396.0" y="222.0" text-anchor="middle">16 s</text><text class="chart-label" x="746.0" y="222.0" text-anchor="end">31 s</text><path d="M 58.7 204.0 L 58.7 162.0 L 76.8 167.8 L 103.2 176.2 L 125.6 176.0 L 147.7 190.0 L 170.7 194.3 L 192.8 188.1 L 210.4 51.6 L 232.2 36.5 L 254.6 40.1 L 276.9 40.5 L 299.4 42.8 L 321.7 39.3 L 344.0 39.5 L 366.4 40.0 L 388.8 39.7 L 411.1 42.7 L 433.5 39.1 L 455.8 39.3 L 478.2 39.1 L 500.5 41.6 L 522.9 42.0 L 545.1 38.4 L 567.6 38.4 L 590.0 39.6 L 611.9 38.6 L 634.2 40.2 L 656.6 36.7 L 678.9 36.1 L 701.3 36.2 L 723.6 36.8 L 746.0 40.0 L 746.0 204.0 Z" fill="var(--blue)" fill-opacity="0.10" stroke="none"/><polyline points="58.7,162.0 76.8,167.8 103.2,176.2 125.6,176.0 147.7,190.0 170.7,194.3 192.8,188.1 210.4,51.6 232.2,36.5 254.6,40.1 276.9,40.5 299.4,42.8 321.7,39.3 344.0,39.5 366.4,40.0 388.8,39.7 411.1,42.7 433.5,39.1 455.8,39.3 478.2,39.1 500.5,41.6 522.9,42.0 545.1,38.4 567.6,38.4 590.0,39.6 611.9,38.6 634.2,40.2 656.6,36.7 678.9,36.1 701.3,36.2 723.6,36.8 746.0,40.0" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="746.0" cy="40.0" r="3.6" fill="var(--blue)" stroke="var(--card)" stroke-width="2"/></svg></div><div class="chart-block"><div class="chart-head"><span class="chart-title">频率</span><span class="chart-unit">GHz</span></div><div class="legend"><span class="lg"><i style="background:var(--green)"></i>CPU 频率 <b>最高 3.7GHz · 最新 3.7GHz</b></span><span class="lg"><i style="background:var(--indigo)"></i>GPU 频率 <b>最高 2.6GHz · 最新 2.6GHz</b></span></div><svg class="chart" viewBox="0 0 760 230" role="img" aria-label="频率"><line class="chart-grid" x1="46.0" y1="204.0" x2="746.0" y2="204.0"/><text class="chart-label" x="38.0" y="207.5" text-anchor="end">0.0</text><line class="chart-grid" x1="46.0" y1="156.5" x2="746.0" y2="156.5"/><text class="chart-label" x="38.0" y="160.0" text-anchor="end">1.0</text><line class="chart-grid" x1="46.0" y1="109.0" x2="746.0" y2="109.0"/><text class="chart-label" x="38.0" y="112.5" text-anchor="end">2.1</text><line class="chart-grid" x1="46.0" y1="61.5" x2="746.0" y2="61.5"/><text class="chart-label" x="38.0" y="65.0" text-anchor="end">3.1</text><line class="chart-grid" x1="46.0" y1="14.0" x2="746.0" y2="14.0"/><text class="chart-label" x="38.0" y="17.5" text-anchor="end">4.1</text><text class="chart-label" x="46.0" y="222.0" text-anchor="start">0 s</text><text class="chart-label" x="396.0" y="222.0" text-anchor="middle">16 s</text><text class="chart-label" x="746.0" y="222.0" text-anchor="end">31 s</text><path d="M 58.7 204.0 L 58.7 35.9 L 76.8 35.9 L 103.2 35.9 L 125.6 35.9 L 147.7 35.9 L 170.7 35.9 L 192.8 35.9 L 210.4 35.9 L 232.2 35.9 L 254.6 35.9 L 276.9 35.9 L 299.4 35.9 L 321.7 35.9 L 344.0 35.9 L 366.4 35.9 L 388.8 35.9 L 411.1 35.9 L 433.5 35.9 L 455.8 35.9 L 478.2 35.9 L 500.5 35.9 L 522.9 35.9 L 545.1 35.9 L 567.6 35.9 L 590.0 35.9 L 611.9 35.9 L 634.2 35.9 L 656.6 35.9 L 678.9 35.9 L 701.3 35.9 L 723.6 35.9 L 746.0 35.9 L 746.0 204.0 Z" fill="var(--green)" fill-opacity="0.10" stroke="none"/><polyline points="58.7,35.9 76.8,35.9 103.2,35.9 125.6,35.9 147.7,35.9 170.7,35.9 192.8,35.9 210.4,35.9 232.2,35.9 254.6,35.9 276.9,35.9 299.4,35.9 321.7,35.9 344.0,35.9 366.4,35.9 388.8,35.9 411.1,35.9 433.5,35.9 455.8,35.9 478.2,35.9 500.5,35.9 522.9,35.9 545.1,35.9 567.6,35.9 590.0,35.9 611.9,35.9 634.2,35.9 656.6,35.9 678.9,35.9 701.3,35.9 723.6,35.9 746.0,35.9" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="746.0" cy="35.9" r="3.6" fill="var(--green)" stroke="var(--card)" stroke-width="2"/><path d="M 58.7 204.0 L 58.7 84.8 L 76.8 117.2 L 103.2 117.2 L 125.6 180.6 L 147.7 187.5 L 170.7 192.3 L 192.8 117.2 L 210.4 84.8 L 232.2 85.4 L 254.6 85.4 L 276.9 85.4 L 299.4 85.4 L 321.7 85.4 L 344.0 85.4 L 366.4 85.4 L 388.8 85.4 L 411.1 85.4 L 433.5 85.4 L 455.8 85.4 L 478.2 85.4 L 500.5 85.4 L 522.9 85.4 L 545.1 85.4 L 567.6 85.4 L 590.0 85.4 L 611.9 85.4 L 634.2 85.4 L 656.6 85.4 L 678.9 85.4 L 701.3 85.4 L 723.6 85.4 L 746.0 85.4 L 746.0 204.0 Z" fill="var(--indigo)" fill-opacity="0.10" stroke="none"/><polyline points="58.7,84.8 76.8,117.2 103.2,117.2 125.6,180.6 147.7,187.5 170.7,192.3 192.8,117.2 210.4,84.8 232.2,85.4 254.6,85.4 276.9,85.4 299.4,85.4 321.7,85.4 344.0,85.4 366.4,85.4 388.8,85.4 411.1,85.4 433.5,85.4 455.8,85.4 478.2,85.4 500.5,85.4 522.9,85.4 545.1,85.4 567.6,85.4 590.0,85.4 611.9,85.4 634.2,85.4 656.6,85.4 678.9,85.4 701.3,85.4 723.6,85.4 746.0,85.4" fill="none" stroke="var(--indigo)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="746.0" cy="85.4" r="3.6" fill="var(--indigo)" stroke="var(--card)" stroke-width="2"/></svg></div><div class="chart-block"><div class="chart-head"><span class="chart-title">占用率</span><span class="chart-unit">%</span></div><div class="legend"><span class="lg"><i style="background:var(--teal)"></i>CPU 占用 <b>最高 100% · 最新 5%</b></span><span class="lg"><i style="background:var(--pink)"></i>GPU 占用 <b>最高 99% · 最新 99%</b></span></div><svg class="chart" viewBox="0 0 760 230" role="img" aria-label="占用率"><line class="chart-grid" x1="46.0" y1="204.0" x2="746.0" y2="204.0"/><text class="chart-label" x="38.0" y="207.5" text-anchor="end">0</text><line class="chart-grid" x1="46.0" y1="156.5" x2="746.0" y2="156.5"/><text class="chart-label" x="38.0" y="160.0" text-anchor="end">28</text><line class="chart-grid" x1="46.0" y1="109.0" x2="746.0" y2="109.0"/><text class="chart-label" x="38.0" y="112.5" text-anchor="end">57</text><line class="chart-grid" x1="46.0" y1="61.5" x2="746.0" y2="61.5"/><text class="chart-label" x="38.0" y="65.0" text-anchor="end">85</text><line class="chart-grid" x1="46.0" y1="14.0" x2="746.0" y2="14.0"/><text class="chart-label" x="38.0" y="17.5" text-anchor="end">114</text><text class="chart-label" x="46.0" y="222.0" text-anchor="start">0 s</text><text class="chart-label" x="396.0" y="222.0" text-anchor="middle">16 s</text><text class="chart-label" x="746.0" y="222.0" text-anchor="end">31 s</text><path d="M 58.7 204.0 L 58.7 37.1 L 76.8 37.2 L 103.2 37.1 L 125.6 37.1 L 147.7 37.1 L 170.7 37.1 L 192.8 37.1 L 210.4 37.1 L 232.2 37.1 L 254.6 37.1 L 276.9 37.1 L 299.4 37.1 L 321.7 37.1 L 344.0 37.1 L 366.4 37.1 L 388.8 37.1 L 411.1 37.1 L 433.5 37.1 L 455.8 37.1 L 478.2 37.1 L 500.5 37.1 L 522.9 37.1 L 545.1 37.1 L 567.6 37.1 L 590.0 37.1 L 611.9 84.4 L 634.2 196.0 L 656.6 196.0 L 678.9 197.8 L 701.3 192.1 L 723.6 192.3 L 746.0 195.9 L 746.0 204.0 Z" fill="var(--teal)" fill-opacity="0.10" stroke="none"/><polyline points="58.7,37.1 76.8,37.2 103.2,37.1 125.6,37.1 147.7,37.1 170.7,37.1 192.8,37.1 210.4,37.1 232.2,37.1 254.6,37.1 276.9,37.1 299.4,37.1 321.7,37.1 344.0,37.1 366.4,37.1 388.8,37.1 411.1,37.1 433.5,37.1 455.8,37.1 478.2,37.1 500.5,37.1 522.9,37.1 545.1,37.1 567.6,37.1 590.0,37.1 611.9,84.4 634.2,196.0 656.6,196.0 678.9,197.8 701.3,192.1 723.6,192.3 746.0,195.9" fill="none" stroke="var(--teal)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="746.0" cy="195.9" r="3.6" fill="var(--teal)" stroke="var(--card)" stroke-width="2"/><path d="M 58.7 204.0 L 58.7 195.7 L 76.8 200.7 L 103.2 202.3 L 125.6 202.3 L 147.7 199.0 L 170.7 155.6 L 192.8 53.8 L 210.4 47.1 L 232.2 42.1 L 254.6 42.1 L 276.9 42.1 L 299.4 40.5 L 321.7 42.1 L 344.0 42.1 L 366.4 42.1 L 388.8 40.5 L 411.1 42.1 L 433.5 42.1 L 455.8 43.8 L 478.2 40.5 L 500.5 42.1 L 522.9 40.5 L 545.1 40.5 L 567.6 43.8 L 590.0 42.1 L 611.9 40.5 L 634.2 40.5 L 656.6 40.5 L 678.9 40.5 L 701.3 38.8 L 723.6 38.8 L 746.0 38.8 L 746.0 204.0 Z" fill="var(--pink)" fill-opacity="0.10" stroke="none"/><polyline points="58.7,195.7 76.8,200.7 103.2,202.3 125.6,202.3 147.7,199.0 170.7,155.6 192.8,53.8 210.4,47.1 232.2,42.1 254.6,42.1 276.9,42.1 299.4,40.5 321.7,42.1 344.0,42.1 366.4,42.1 388.8,40.5 411.1,42.1 433.5,42.1 455.8,43.8 478.2,40.5 500.5,42.1 522.9,40.5 545.1,40.5 567.6,43.8 590.0,42.1 611.9,40.5 634.2,40.5 656.6,40.5 678.9,40.5 701.3,38.8 723.6,38.8 746.0,38.8" fill="none" stroke="var(--pink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="746.0" cy="38.8" r="3.6" fill="var(--pink)" stroke="var(--card)" stroke-width="2"/></svg></div></div><ul class="curve-notes"><li>传感器：GPU 温度 / 功耗 / 频率 / 占用：NVIDIA NVML（显卡驱动自带，无需管理员）</li><li>传感器：CPU 温度 / 功耗：未找到 vendor\lhm\LibreHardwareMonitorLib.dll，本项未采集（配置方法见 README）</li><li>温度与功耗读数依赖传感器权限；长时烤机建议持续 30 分钟以上，并重点观察后段是否降频及温度是否接近上限</li></ul></div></section><section class="band" id="about"><div class="band-in"><p class="eyebrow">评分说明</p><h2>评分标准与结果解读</h2><div class="grid2"><div class="card soft"><h3>评分基准</h3><p>以 1000 分作为参考基准，约相当于 2020 年前后主流四核轻薄本的水平；分数越高代表性能越强。本分数仅用于同一版本内的纵向对比（同一台机器调整配置前后），不可与 3DMark、PCMark 或鲁大师等商业基准成绩直接换算。</p><p>总分采用加权几何平均：CPU 30%、显卡 30%、内存 15%、硬盘 15%；压力测试未通过时总分减半。烤机模块仅判定<strong>通过或未通过</strong>，不评定星级。</p></div><div class="card soft"><h3>等级划分</h3><table class="grades"><thead><tr><th>等级</th><th>单模块</th><th>总评</th></tr></thead><tbody><tr><td><b style="color:var(--purple)">S 卓越</b></td><td>≥ 8000</td><td>≥ 7000</td></tr><tr><td><b style="color:var(--indigo)">A 优秀</b></td><td>≥ 3000</td><td>≥ 3500</td></tr><tr><td><b style="color:var(--blue)">B 良好</b></td><td>≥ 1500</td><td>≥ 1500</td></tr><tr><td><b style="color:var(--orange)">C 主流</b></td><td>≥ 800</td><td>≥ 800</td></tr><tr><td><b style="color:var(--gray)">D 入门</b></td><td>≥ 400</td><td>≥ 400</td></tr><tr><td><b style="color:var(--red)">E 待提升</b></td><td>&lt; 400</td><td>&lt; 400</td></tr></tbody></table></div><div class="card soft"><h3>适用范围与说明</h3><ul class="limits"><li>显卡分数衡量通用计算吞吐能力，不代表实际游戏帧率；游戏表现请以 3DMark 或游戏内置基准测试为参考。</li><li>温度与功耗数据：GPU 来自 NVIDIA NVML（无需管理员权限）；CPU 需管理员权限配合 LibreHardwareMonitor。缺少数据时对应曲线留空并注明，系统不做估算。</li><li>短时压力测试仅用于初步验证；如需完整评估稳定性、散热与超频余量，请执行长时烤机：<code>rust-bench burnin</code>（默认 30 分钟）。</li></ul></div><div class="card soft"><h3>测试项目说明</h3><p>CPU：整数混合、浮点乘加与字节哈希三类负载，分为单核与全线程两项计分。</p><p>内存：256 MB 缓冲区读写与拷贝、多线程读取，以及 64 MB 随机指针追逐延迟测试。</p><p>磁盘：绕过系统缓存（FILE_FLAG_NO_BUFFERING）的顺序读写与 4K 随机读写。</p><p>显卡：基于 wgpu 的离屏计算着色器（不依赖窗口），并对输出结果进行校验。</p></div></div></div></section><footer class="gfoot"><div class="gfoot-in"><p class="fn">1. 本报告分数为相对基准分，1000 分约相当于 2020 年前后主流四核轻薄本水平，仅适用于同版本内横向对比。</p><p class="fn">2. 温度与功耗数据来自 NVIDIA NVML 及可选的 LibreHardwareMonitor；当缺少相应权限或硬件支持时，对应数据为空，系统不做估算或补全。</p><p class="fn">3. 压力测试: 通过=1000，未通过=0</p><div class="footlinks"><a href="#top">返回顶部</a><span aria-hidden="true">·</span><a href="https://github.com/tangmingze798/rust-bench" rel="noopener">GitHub 仓库</a><span aria-hidden="true">·</span><span>rust-bench · MIT License</span></div></div></footer></main></body></html>
+</style></head><body id="top"><header class="sheet"><div class="sheet-top"><a class="brand" href="#top"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="1.4" fill="none"/></svg><span class="brand-name">rust-bench</span><span class="brand-doc">电脑性能测试报告</span></a><nav class="index" aria-label="报告目录"><a href="#ledger">测试数据</a><a href="#curves">温度与功耗</a><a href="#standard">评分标准</a></nav></div><dl class="spec-grid"><div><dt>生成时间</dt><dd>2026-12-22 13:00:48 UTC</dd></div><div><dt>主机</dt><dd>1EB0F94B27D9CBF</dd></div><div><dt>系统</dt><dd>Windows 11 (26100) (26100)</dd></div><div><dt>处理器</dt><dd>AMD Ryzen 7 8745H with Radeon 780M Graphics</dd></div><div><dt>显卡</dt><dd>NVIDIA GeForce RTX 4060 Laptop GPU</dd></div><div><dt>内存</dt><dd>23.3 GB，8 核 16 线程</dd></div></dl></header><main><section class="hero"><div class="hero-copy"><h1>烤机稳定性测试</h1><p class="verdict">压力测试期间的计算校验结果，以及温度、功耗与频率曲线见下方。</p><div class="actions"><a class="btn" href="#curves">查看温度与功耗曲线</a><a class="tlink" href="#standard">查看评分标准</a></div></div><div class="readout"><div class="readout-top"><span>本次测试结果</span><span>单项报告</span></div><div class="digits digits-cn">通过</div><div class="readout-foot"><span>测试结论</span></div><div class="ruler" aria-hidden="true"></div></div></section><section class="section" id="ledger"><div class="sec-head"><h2>关键测试数据</h2><p>每行对应一个测试模块，点击行首可展开完整读数与测试说明。</p></div><div class="ledger"><details class="lrow"><summary><span class="l-tag">烤机</span><span class="l-main"><span class="l-val">63</span><span class="l-unit">°C GPU 最高温度</span></span><span class="l-sub">最高功耗 72.1 W，40 个采样点</span><span class="l-grade" style="color:var(--g-p)">P 通过</span><span class="l-toggle" aria-hidden="true"></span></summary><div class="l-body"><p class="l-text">压力测试持续 39 秒（CPU 与 GPU 校验），未发现计算错误，短时稳定性测试通过。如需验证超频或散热余量，建议将测试延长至 30 分钟以上，并配合 HWiNFO 监测温度与频率。</p><table class="kv"><tr><td>CPU 批次数</td><td>748473</td></tr><tr><td>CPU 校验错误</td><td>0.00</td></tr><tr><td>CPU 频率下降 (%)</td><td>0.00</td></tr><tr><td>CPU 线程数</td><td>16.00</td></tr><tr><td>错误总数</td><td>0.00</td></tr><tr><td>GPU 频率下降 (%)</td><td>0.00</td></tr><tr><td>GPU 校验错误</td><td>0.00</td></tr><tr><td>GPU dispatch 次数</td><td>2488</td></tr><tr><td>最高 CPU 占用 (%)</td><td>100.0</td></tr><tr><td>GPU 最高功耗 (W)</td><td>72.09</td></tr><tr><td>GPU 最高温度 (°C)</td><td>63.00</td></tr><tr><td>峰值内存 (GB)</td><td>11.25</td></tr><tr><td>采样间隔 (ms)</td><td>1000</td></tr><tr><td>采样点数</td><td>40.00</td></tr><tr><td>时长 (秒)</td><td>39.41</td></tr></table><ul class="notes"><li>模式: mixed，持续 39.4 秒</li><li>CPU：16 线程满载运行，每批 100000 次整数混合运算；所有线程使用相同种子并比对校验值（与烤机软件的错误检测思路一致），共完成 748473 批</li><li>GPU: NVIDIA GeForce RTX 4060 Laptop GPU [Vulkan]，完成 2488 次 dispatch，校验不一致 0 次</li><li>传感器：GPU 温度 / 功耗 / 频率 / 占用：NVIDIA NVML（显卡驱动自带，无需管理员）</li><li>传感器：CPU 温度 / 功耗：未找到 vendor\lhm\LibreHardwareMonitorLib.dll，本项未采集（配置方法见 README）</li><li>mixed / gpu 模式下 GPU 初始化与着色器编译需数秒（CPU 满载时更久），曲线起始阶段 GPU 占用率与频率偏低属正常现象</li><li>温度与功耗读数依赖传感器权限；长时烤机建议持续 30 分钟以上，并重点观察后段是否降频及温度是否接近上限</li><li>结果: 压力测试期间未发现计算校验错误</li></ul></div></details></div></section><section class="plot-band" id="curves"><div class="wrap"><div class="plot-head"><h2>温度与功耗曲线</h2><p>压力测试期间按 1000 ms 间隔采样，共 40 个采样点；横轴为测试开始后的秒数。</p></div><dl class="tape"><div class="tape-item"><dt>GPU 最高温度</dt><dd style="color:">63<span class="tape-unit">°C</span></dd></div><div class="tape-item"><dt>GPU 最高功耗</dt><dd style="color:">72.1<span class="tape-unit">W</span></dd></div><div class="tape-item"><dt>CPU 后段频率</dt><dd style="color:#8BD86B">持平<span class="tape-unit"></span></dd></div><div class="tape-item"><dt>GPU 后段频率</dt><dd style="color:#8BD86B">持平<span class="tape-unit"></span></dd></div><div class="tape-item"><dt>采样点</dt><dd style="color:">40<span class="tape-unit">个</span></dd></div></dl><div class="plots"><div class="chart-block"><div class="chart-head"><span class="chart-title">温度</span><span class="chart-unit">°C</span></div><div class="legend"><span class="lg"><i style="background:var(--orange)"></i>GPU 温度 <b>最高 63°C，最新 63°C</b></span></div><svg class="chart" viewBox="0 0 760 230" role="img" aria-label="温度"><line class="chart-grid" x1="46.0" y1="204.0" x2="746.0" y2="204.0"/><text class="chart-label" x="38.0" y="207.5" text-anchor="end">39</text><line class="chart-grid" x1="46.0" y1="156.5" x2="746.0" y2="156.5"/><text class="chart-label" x="38.0" y="160.0" text-anchor="end">46</text><line class="chart-grid" x1="46.0" y1="109.0" x2="746.0" y2="109.0"/><text class="chart-label" x="38.0" y="112.5" text-anchor="end">52</text><line class="chart-grid" x1="46.0" y1="61.5" x2="746.0" y2="61.5"/><text class="chart-label" x="38.0" y="65.0" text-anchor="end">59</text><line class="chart-grid" x1="46.0" y1="14.0" x2="746.0" y2="14.0"/><text class="chart-label" x="38.0" y="17.5" text-anchor="end">66</text><text class="chart-label" x="46.0" y="222.0" text-anchor="start">0 s</text><text class="chart-label" x="396.0" y="222.0" text-anchor="middle">20 s</text><text class="chart-label" x="746.0" y="222.0" text-anchor="end">39 s</text><path d="M 56.0 204.0 L 56.0 162.0 L 73.6 169.1 L 91.9 169.1 L 109.5 176.2 L 127.0 176.2 L 144.9 176.2 L 162.9 176.2 L 176.6 176.2 L 194.4 176.2 L 212.2 176.2 L 230.0 176.2 L 247.8 183.2 L 265.6 183.2 L 283.5 183.2 L 301.2 183.2 L 319.0 183.2 L 336.9 183.2 L 354.6 183.2 L 372.5 183.2 L 390.3 183.2 L 407.7 63.1 L 425.5 56.0 L 443.3 48.9 L 461.1 48.9 L 478.9 48.9 L 496.7 41.8 L 514.5 41.8 L 532.3 41.8 L 550.1 41.8 L 567.9 41.8 L 585.8 41.8 L 603.5 41.8 L 621.4 34.8 L 639.2 41.8 L 657.0 41.8 L 674.8 41.8 L 692.6 34.8 L 710.4 34.8 L 728.2 34.8 L 746.0 34.8 L 746.0 204.0 Z" fill="var(--orange)" fill-opacity="0.10" stroke="none"/><polyline points="56.0,162.0 73.6,169.1 91.9,169.1 109.5,176.2 127.0,176.2 144.9,176.2 162.9,176.2 176.6,176.2 194.4,176.2 212.2,176.2 230.0,176.2 247.8,183.2 265.6,183.2 283.5,183.2 301.2,183.2 319.0,183.2 336.9,183.2 354.6,183.2 372.5,183.2 390.3,183.2 407.7,63.1 425.5,56.0 443.3,48.9 461.1,48.9 478.9,48.9 496.7,41.8 514.5,41.8 532.3,41.8 550.1,41.8 567.9,41.8 585.8,41.8 603.5,41.8 621.4,34.8 639.2,41.8 657.0,41.8 674.8,41.8 692.6,34.8 710.4,34.8 728.2,34.8 746.0,34.8" fill="none" stroke="var(--orange)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="746.0" cy="34.8" r="3.6" fill="var(--orange)" stroke="var(--card)" stroke-width="2"/></svg></div><div class="chart-block"><div class="chart-head"><span class="chart-title">功耗</span><span class="chart-unit">W</span></div><div class="legend"><span class="lg"><i style="background:var(--blue)"></i>GPU 功耗 <b>最高 72W，最新 72W</b></span></div><svg class="chart" viewBox="0 0 760 230" role="img" aria-label="功耗"><line class="chart-grid" x1="46.0" y1="204.0" x2="746.0" y2="204.0"/><text class="chart-label" x="38.0" y="207.5" text-anchor="end">0</text><line class="chart-grid" x1="46.0" y1="156.5" x2="746.0" y2="156.5"/><text class="chart-label" x="38.0" y="160.0" text-anchor="end">20</text><line class="chart-grid" x1="46.0" y1="109.0" x2="746.0" y2="109.0"/><text class="chart-label" x="38.0" y="112.5" text-anchor="end">41</text><line class="chart-grid" x1="46.0" y1="61.5" x2="746.0" y2="61.5"/><text class="chart-label" x="38.0" y="65.0" text-anchor="end">61</text><line class="chart-grid" x1="46.0" y1="14.0" x2="746.0" y2="14.0"/><text class="chart-label" x="38.0" y="17.5" text-anchor="end">82</text><text class="chart-label" x="46.0" y="222.0" text-anchor="start">0 s</text><text class="chart-label" x="396.0" y="222.0" text-anchor="middle">20 s</text><text class="chart-label" x="746.0" y="222.0" text-anchor="end">39 s</text><path d="M 56.0 204.0 L 56.0 164.2 L 73.6 175.1 L 91.9 175.1 L 109.5 188.8 L 127.0 191.7 L 144.9 193.9 L 162.9 193.8 L 176.6 193.5 L 194.4 193.0 L 212.2 193.3 L 230.0 193.3 L 247.8 193.2 L 265.6 193.1 L 283.5 193.1 L 301.2 193.2 L 319.0 193.2 L 336.9 193.2 L 354.6 193.1 L 372.5 192.9 L 390.3 193.1 L 407.7 72.5 L 425.5 37.6 L 443.3 37.2 L 461.1 39.0 L 478.9 37.0 L 496.7 37.2 L 514.5 36.6 L 532.3 36.8 L 550.1 38.3 L 567.9 37.1 L 585.8 36.7 L 603.5 36.4 L 621.4 36.4 L 639.2 37.5 L 657.0 36.6 L 674.8 36.3 L 692.6 36.1 L 710.4 36.4 L 728.2 37.4 L 746.0 36.1 L 746.0 204.0 Z" fill="var(--blue)" fill-opacity="0.10" stroke="none"/><polyline points="56.0,164.2 73.6,175.1 91.9,175.1 109.5,188.8 127.0,191.7 144.9,193.9 162.9,193.8 176.6,193.5 194.4,193.0 212.2,193.3 230.0,193.3 247.8,193.2 265.6,193.1 283.5,193.1 301.2,193.2 319.0,193.2 336.9,193.2 354.6,193.1 372.5,192.9 390.3,193.1 407.7,72.5 425.5,37.6 443.3,37.2 461.1,39.0 478.9,37.0 496.7,37.2 514.5,36.6 532.3,36.8 550.1,38.3 567.9,37.1 585.8,36.7 603.5,36.4 621.4,36.4 639.2,37.5 657.0,36.6 674.8,36.3 692.6,36.1 710.4,36.4 728.2,37.4 746.0,36.1" fill="none" stroke="var(--blue)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="746.0" cy="36.1" r="3.6" fill="var(--blue)" stroke="var(--card)" stroke-width="2"/></svg></div><div class="chart-block"><div class="chart-head"><span class="chart-title">频率</span><span class="chart-unit">GHz</span></div><div class="legend"><span class="lg"><i style="background:var(--green)"></i>CPU 频率 <b>最高 3.8GHz，最新 3.8GHz</b></span><span class="lg"><i style="background:var(--indigo)"></i>GPU 频率 <b>最高 2.6GHz，最新 2.6GHz</b></span></div><svg class="chart" viewBox="0 0 760 230" role="img" aria-label="频率"><line class="chart-grid" x1="46.0" y1="204.0" x2="746.0" y2="204.0"/><text class="chart-label" x="38.0" y="207.5" text-anchor="end">0.0</text><line class="chart-grid" x1="46.0" y1="156.5" x2="746.0" y2="156.5"/><text class="chart-label" x="38.0" y="160.0" text-anchor="end">1.1</text><line class="chart-grid" x1="46.0" y1="109.0" x2="746.0" y2="109.0"/><text class="chart-label" x="38.0" y="112.5" text-anchor="end">2.1</text><line class="chart-grid" x1="46.0" y1="61.5" x2="746.0" y2="61.5"/><text class="chart-label" x="38.0" y="65.0" text-anchor="end">3.2</text><line class="chart-grid" x1="46.0" y1="14.0" x2="746.0" y2="14.0"/><text class="chart-label" x="38.0" y="17.5" text-anchor="end">4.2</text><text class="chart-label" x="46.0" y="222.0" text-anchor="start">0 s</text><text class="chart-label" x="396.0" y="222.0" text-anchor="middle">20 s</text><text class="chart-label" x="746.0" y="222.0" text-anchor="end">39 s</text><path d="M 56.0 204.0 L 56.0 36.2 L 73.6 36.2 L 91.9 36.2 L 109.5 36.2 L 127.0 36.2 L 144.9 36.2 L 162.9 36.2 L 176.6 36.2 L 194.4 36.2 L 212.2 36.2 L 230.0 36.2 L 247.8 36.2 L 265.6 36.2 L 283.5 36.2 L 301.2 36.2 L 319.0 36.2 L 336.9 36.2 L 354.6 36.2 L 372.5 36.2 L 390.3 36.2 L 407.7 36.2 L 425.5 36.2 L 443.3 36.2 L 461.1 36.2 L 478.9 36.2 L 496.7 36.2 L 514.5 36.2 L 532.3 36.2 L 550.1 36.2 L 567.9 36.2 L 585.8 36.2 L 603.5 36.2 L 621.4 36.2 L 639.2 36.2 L 657.0 36.2 L 674.8 36.2 L 692.6 36.2 L 710.4 36.2 L 728.2 36.2 L 746.0 36.2 L 746.0 204.0 Z" fill="var(--green)" fill-opacity="0.10" stroke="none"/><polyline points="56.0,36.2 73.6,36.2 91.9,36.2 109.5,36.2 127.0,36.2 144.9,36.2 162.9,36.2 176.6,36.2 194.4,36.2 212.2,36.2 230.0,36.2 247.8,36.2 265.6,36.2 283.5,36.2 301.2,36.2 319.0,36.2 336.9,36.2 354.6,36.2 372.5,36.2 390.3,36.2 407.7,36.2 425.5,36.2 443.3,36.2 461.1,36.2 478.9,36.2 496.7,36.2 514.5,36.2 532.3,36.2 550.1,36.2 567.9,36.2 585.8,36.2 603.5,36.2 621.4,36.2 639.2,36.2 657.0,36.2 674.8,36.2 692.6,36.2 710.4,36.2 728.2,36.2 746.0,36.2" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="746.0" cy="36.2" r="3.6" fill="var(--green)" stroke="var(--card)" stroke-width="2"/><path d="M 56.0 204.0 L 56.0 119.5 L 73.6 119.5 L 91.9 119.5 L 109.5 184.6 L 127.0 190.6 L 144.9 194.6 L 162.9 194.6 L 176.6 194.6 L 194.4 194.6 L 212.2 194.6 L 230.0 194.6 L 247.8 194.6 L 265.6 194.6 L 283.5 194.6 L 301.2 194.6 L 319.0 194.6 L 336.9 194.6 L 354.6 194.6 L 372.5 194.6 L 390.3 194.6 L 407.7 88.6 L 425.5 88.6 L 443.3 88.6 L 461.1 88.6 L 478.9 88.6 L 496.7 88.6 L 514.5 88.6 L 532.3 88.6 L 550.1 88.6 L 567.9 88.6 L 585.8 88.6 L 603.5 88.6 L 621.4 88.6 L 639.2 88.6 L 657.0 88.6 L 674.8 88.6 L 692.6 88.6 L 710.4 88.6 L 728.2 88.6 L 746.0 88.6 L 746.0 204.0 Z" fill="var(--indigo)" fill-opacity="0.10" stroke="none"/><polyline points="56.0,119.5 73.6,119.5 91.9,119.5 109.5,184.6 127.0,190.6 144.9,194.6 162.9,194.6 176.6,194.6 194.4,194.6 212.2,194.6 230.0,194.6 247.8,194.6 265.6,194.6 283.5,194.6 301.2,194.6 319.0,194.6 336.9,194.6 354.6,194.6 372.5,194.6 390.3,194.6 407.7,88.6 425.5,88.6 443.3,88.6 461.1,88.6 478.9,88.6 496.7,88.6 514.5,88.6 532.3,88.6 550.1,88.6 567.9,88.6 585.8,88.6 603.5,88.6 621.4,88.6 639.2,88.6 657.0,88.6 674.8,88.6 692.6,88.6 710.4,88.6 728.2,88.6 746.0,88.6" fill="none" stroke="var(--indigo)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="746.0" cy="88.6" r="3.6" fill="var(--indigo)" stroke="var(--card)" stroke-width="2"/></svg></div><div class="chart-block"><div class="chart-head"><span class="chart-title">占用率</span><span class="chart-unit">%</span></div><div class="legend"><span class="lg"><i style="background:var(--teal)"></i>CPU 占用 <b>最高 100%，最新 5%</b></span><span class="lg"><i style="background:var(--pink)"></i>GPU 占用 <b>最高 99%，最新 99%</b></span></div><svg class="chart" viewBox="0 0 760 230" role="img" aria-label="占用率"><line class="chart-grid" x1="46.0" y1="204.0" x2="746.0" y2="204.0"/><text class="chart-label" x="38.0" y="207.5" text-anchor="end">0</text><line class="chart-grid" x1="46.0" y1="156.5" x2="746.0" y2="156.5"/><text class="chart-label" x="38.0" y="160.0" text-anchor="end">28</text><line class="chart-grid" x1="46.0" y1="109.0" x2="746.0" y2="109.0"/><text class="chart-label" x="38.0" y="112.5" text-anchor="end">57</text><line class="chart-grid" x1="46.0" y1="61.5" x2="746.0" y2="61.5"/><text class="chart-label" x="38.0" y="65.0" text-anchor="end">85</text><line class="chart-grid" x1="46.0" y1="14.0" x2="746.0" y2="14.0"/><text class="chart-label" x="38.0" y="17.5" text-anchor="end">114</text><text class="chart-label" x="46.0" y="222.0" text-anchor="start">0 s</text><text class="chart-label" x="396.0" y="222.0" text-anchor="middle">20 s</text><text class="chart-label" x="746.0" y="222.0" text-anchor="end">39 s</text><path d="M 56.0 204.0 L 56.0 36.9 L 73.6 36.9 L 91.9 36.9 L 109.5 36.9 L 127.0 36.9 L 144.9 36.9 L 162.9 36.9 L 176.6 36.9 L 194.4 36.9 L 212.2 36.9 L 230.0 36.9 L 247.8 36.9 L 265.6 36.9 L 283.5 36.9 L 301.2 36.9 L 319.0 36.9 L 336.9 36.9 L 354.6 36.9 L 372.5 36.9 L 390.3 36.9 L 407.7 82.0 L 425.5 187.5 L 443.3 197.5 L 461.1 193.8 L 478.9 193.4 L 496.7 197.5 L 514.5 197.3 L 532.3 197.8 L 550.1 194.3 L 567.9 196.3 L 585.8 197.7 L 603.5 197.3 L 621.4 197.6 L 639.2 194.4 L 657.0 196.4 L 674.8 197.6 L 692.6 196.9 L 710.4 197.6 L 728.2 192.3 L 746.0 195.9 L 746.0 204.0 Z" fill="var(--teal)" fill-opacity="0.10" stroke="none"/><polyline points="56.0,36.9 73.6,36.9 91.9,36.9 109.5,36.9 127.0,36.9 144.9,36.9 162.9,36.9 176.6,36.9 194.4,36.9 212.2,36.9 230.0,36.9 247.8,36.9 265.6,36.9 283.5,36.9 301.2,36.9 319.0,36.9 336.9,36.9 354.6,36.9 372.5,36.9 390.3,36.9 407.7,82.0 425.5,187.5 443.3,197.5 461.1,193.8 478.9,193.4 496.7,197.5 514.5,197.3 532.3,197.8 550.1,194.3 567.9,196.3 585.8,197.7 603.5,197.3 621.4,197.6 639.2,194.4 657.0,196.4 674.8,197.6 692.6,196.9 710.4,197.6 728.2,192.3 746.0,195.9" fill="none" stroke="var(--teal)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="746.0" cy="195.9" r="3.6" fill="var(--teal)" stroke="var(--card)" stroke-width="2"/><path d="M 56.0 204.0 L 56.0 197.3 L 73.6 200.7 L 91.9 200.7 L 109.5 192.3 L 127.0 192.3 L 144.9 189.0 L 162.9 189.0 L 176.6 187.3 L 194.4 170.6 L 212.2 189.0 L 230.0 187.3 L 247.8 187.3 L 265.6 189.0 L 283.5 173.9 L 301.2 187.3 L 319.0 189.0 L 336.9 189.0 L 354.6 189.0 L 372.5 168.9 L 390.3 150.5 L 407.7 38.6 L 425.5 38.6 L 443.3 38.6 L 461.1 38.6 L 478.9 38.6 L 496.7 40.3 L 514.5 40.3 L 532.3 38.6 L 550.1 38.6 L 567.9 38.6 L 585.8 40.3 L 603.5 40.3 L 621.4 40.3 L 639.2 38.6 L 657.0 40.3 L 674.8 40.3 L 692.6 38.6 L 710.4 38.6 L 728.2 38.6 L 746.0 38.6 L 746.0 204.0 Z" fill="var(--pink)" fill-opacity="0.10" stroke="none"/><polyline points="56.0,197.3 73.6,200.7 91.9,200.7 109.5,192.3 127.0,192.3 144.9,189.0 162.9,189.0 176.6,187.3 194.4,170.6 212.2,189.0 230.0,187.3 247.8,187.3 265.6,189.0 283.5,173.9 301.2,187.3 319.0,189.0 336.9,189.0 354.6,189.0 372.5,168.9 390.3,150.5 407.7,38.6 425.5,38.6 443.3,38.6 461.1,38.6 478.9,38.6 496.7,40.3 514.5,40.3 532.3,38.6 550.1,38.6 567.9,38.6 585.8,40.3 603.5,40.3 621.4,40.3 639.2,38.6 657.0,40.3 674.8,40.3 692.6,38.6 710.4,38.6 728.2,38.6 746.0,38.6" fill="none" stroke="var(--pink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="746.0" cy="38.6" r="3.6" fill="var(--pink)" stroke="var(--card)" stroke-width="2"/></svg></div></div><ul class="plot-notes"><li>传感器：GPU 温度 / 功耗 / 频率 / 占用：NVIDIA NVML（显卡驱动自带，无需管理员）</li><li>传感器：CPU 温度 / 功耗：未找到 vendor\lhm\LibreHardwareMonitorLib.dll，本项未采集（配置方法见 README）</li><li>mixed / gpu 模式下 GPU 初始化与着色器编译需数秒（CPU 满载时更久），曲线起始阶段 GPU 占用率与频率偏低属正常现象</li><li>温度与功耗读数依赖传感器权限；长时烤机建议持续 30 分钟以上，并重点观察后段是否降频及温度是否接近上限</li></ul></div></section><section class="section" id="standard"><div class="sec-head"><h2>评分标准</h2></div><div class="std-grid"><div class="std-col"><h3>评分基准</h3><p>以 1000 分作为参考基准，约相当于 2020 年前后主流四核轻薄本的水平；分数越高代表性能越强。本分数仅用于同一版本内的纵向对比（同一台机器调整配置前后），不可与 3DMark、PCMark 或鲁大师等商业基准成绩直接换算。</p><p class="formula">总分 = 加权几何平均<br>CPU 30%　显卡 30%　内存 15%　硬盘 15%</p><p>压力测试未通过时总分减半。烤机模块仅判定<strong>通过或未通过</strong>，不评定星级。</p></div><div class="std-col"><h3>等级划分</h3><table class="grades"><thead><tr><th>等级</th><th>单模块</th><th>总评</th></tr></thead><tbody><tr><td><b style="color:var(--g-s)">S 卓越</b></td><td>≥ 8000</td><td>≥ 7000</td></tr><tr><td><b style="color:var(--g-a)">A 优秀</b></td><td>≥ 3000</td><td>≥ 3500</td></tr><tr><td><b style="color:var(--g-b)">B 良好</b></td><td>≥ 1500</td><td>≥ 1500</td></tr><tr><td><b style="color:var(--g-c)">C 主流</b></td><td>≥ 800</td><td>≥ 800</td></tr><tr><td><b style="color:var(--g-d)">D 入门</b></td><td>≥ 400</td><td>≥ 400</td></tr><tr><td><b style="color:var(--g-e)">E 待提升</b></td><td>&lt; 400</td><td>&lt; 400</td></tr></tbody></table><h3>适用范围与说明</h3><ul class="limits"><li>显卡分数衡量通用计算吞吐能力，不代表实际游戏帧率；游戏表现请以 3DMark 或游戏内置基准测试为参考。</li><li>温度与功耗数据：GPU 来自 NVIDIA NVML（无需管理员权限）；CPU 需管理员权限配合 LibreHardwareMonitor。缺少数据时对应曲线留空并注明，系统不做估算。</li><li>短时压力测试仅用于初步验证；如需完整评估稳定性、散热与超频余量，请执行长时烤机 <code>rust-bench burnin</code>（默认 30 分钟）。</li></ul><h3>测试项目</h3><dl class="tests"><dt>CPU</dt><dd>整数混合、浮点乘加与字节哈希三类负载，分单核与全线程计分。</dd><dt>内存</dt><dd>256 MB 缓冲区读写与拷贝、多线程读取，以及 64 MB 随机指针追逐延迟测试。</dd><dt>磁盘</dt><dd>绕过系统缓存（FILE_FLAG_NO_BUFFERING）的顺序读写与 4K 随机读写。</dd><dt>显卡</dt><dd>基于 wgpu 的离屏计算着色器（不依赖窗口），并对输出结果进行校验。</dd></dl></div></div></section></main><footer class="colophon"><div class="wrap"><p>1. 本报告分数为相对基准分，1000 分约相当于 2020 年前后主流四核轻薄本水平，仅适用于同版本内横向对比。</p><p>2. 温度与功耗数据来自 NVIDIA NVML 及可选的 LibreHardwareMonitor；当缺少相应权限或硬件支持时，对应数据为空，系统不做估算或补全。</p><p>3. 压力测试: 通过=1000，未通过=0</p><div class="colophon-line"><span>rust-bench 0.1.0　MIT License</span><a href="https://github.com/tangmingze798/rust-bench" rel="noopener">GitHub 仓库</a></div></div></footer></body></html>

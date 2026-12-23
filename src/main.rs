@@ -175,7 +175,7 @@ fn main() {
     };
 
     let mut info = monitor::machine_info();
-    if cmd == "gpu" || cmd == "all" {
+    if matches!(cmd, "gpu" | "all" | "stress" | "burnin") {
         if let Some(n) = gpu::probe_name() {
             info.gpu = n;
         }
